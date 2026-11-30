@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoTrust - تقرير فحص</title>
+<style>
+body{margin:0;background:#ececec;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif}
+#msg{padding:40px 20px;text-align:center;color:#3d3d3d;font-size:17px}
+#bar{background:#3d3d3d;color:#f7b500;padding:10px;text-align:center;font-weight:700}
+#wrap{overflow:hidden}
+/* ============ REPORT (A4) ============ */
+  #reportRoot {
+    font-family: -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
+    color: #2b2b2b; font-size: 9.2pt; line-height: 1.45; direction: rtl;
+  }
+  #reportRoot * { box-sizing: border-box; margin: 0; padding: 0; }
+  #reportRoot .page {
+    width: 210mm; min-height: 297mm;
+    padding: 10mm 11mm 12mm 11mm;
+    position: relative; overflow: hidden;
+    page-break-after: always;
+    background: #fff; margin: 8px auto;
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  }
+  #reportRoot .page:last-child { page-break-after: auto; }
+  #reportRoot .content { position: relative; z-index: 1; padding-bottom: 11mm; }
+  #reportRoot .hdr {
+    display: flex; align-items: stretch;
+    border: 1.6pt solid #3d3d3d; border-radius: 2mm;
+    overflow: hidden; margin-bottom: 4mm;
+  }
+  #reportRoot .brand {
+    background: #3d3d3d; color: #fff;
+    padding: 3mm 5mm;
+    display: flex; flex-direction: column; justify-content: center;
+    min-width: 46mm;
+  }
+  #reportRoot .brand .logo { font-size: 17pt; font-weight: 800; letter-spacing: .5px; }
+  #reportRoot .brand .logo b { color: #f7b500; }
+  #reportRoot .brand .tag { font-size: 7pt; color: #d9d9d9; margin-top: 1mm; }
+  #reportRoot .title-box {
+    flex: 1; background: #f7b500;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 3mm 5mm; color: #2b2b2b;
+  }
+  #reportRoot .title-box h1 { font-size: 14pt; font-weight: 800; }
+  #reportRoot .title-box .sub { font-size: 7.5pt; font-weight: 600; }
+  #reportRoot .meta {
+    background: #f2f2f2; padding: 2.5mm 4mm;
+    display: flex; flex-direction: column; justify-content: center;
+    font-size: 7.6pt; min-width: 44mm;
+    border-right: 1pt solid #ccc;
+  }
+  #reportRoot .meta div { display: flex; justify-content: space-between; gap: 3mm; }
+  #reportRoot .meta b { color: #3d3d3d; }
+  #reportRoot .qrbox { background:#fff; padding:2mm 3mm; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:6.5pt; font-weight:700; border-right:1pt solid #ccc; text-align:center; }
+  #reportRoot .qrbox svg { width:20mm; height:20mm; display:block; margin-bottom:.8mm; }
+  #reportRoot h2 {
+    background: #3d3d3d; color: #fff;
+    font-size: 9.5pt; font-weight: 700;
+    padding: 1.2mm 3mm; border-radius: 1.2mm;
+    margin: 3mm 0 1.6mm 0;
+    display: flex; align-items: center; gap: 2mm;
+  }
+  #reportRoot h2 .num {
+    background: #f7b500; color: #2b2b2b;
+    border-radius: 50%; width: 4.6mm; height: 4.6mm;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 8pt; font-weight: 800; flex: none;
+  }
+  #reportRoot table { width: 100%; border-collapse: collapse; }
+  #reportRoot th, #reportRoot td {
+    border: .6pt solid #b5b5b5; padding: 1mm 2mm;
+    font-size: 8.2pt; vertical-align: middle;
+  }
+  #reportRoot th { background: #ececec; font-weight: 700; color: #3d3d3d; }
+  #reportRoot .kv td:nth-child(odd) { background: #f5f5f5; font-weight: 700; width: 21%; color: #3d3d3d; }
+  #reportRoot .dot { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; vertical-align: -0.4mm; margin-left: 1mm; }
+  #reportRoot .dot.ok, #reportRoot .chip.ok { background: #2e9e4f; }
+  #reportRoot .dot.fair { background: #f7b500; }
+  #reportRoot .dot.bad { background: #d32f2f; }
+  #reportRoot .chip {
+    display: inline-block; padding: 0 2mm; border-radius: 2mm;
+    font-size: 7.2pt; font-weight: 700; color: #fff;
+  }
+  #reportRoot .chip.fair { background: #e0a200; }
+  #reportRoot .chip.bad { background: #d32f2f; }
+  #reportRoot .legend { font-size: 7.2pt; color: #555; margin-top: 1mm; }
+  #reportRoot .paint-row { display: flex; gap: 4mm; align-items: flex-start; }
+  #reportRoot .paint-table { flex: 1.35; }
+  #reportRoot .paint-diagram { flex: 1; }
+  #reportRoot .diagram-box { border: .8pt solid #b5b5b5; border-radius: 1.5mm; padding: 2mm; background: #fafafa; }
+  #reportRoot .diagram-box .cap { font-size: 7.4pt; color: #555; text-align: center; margin-top: 1mm; }
+  #reportRoot .cols { display: flex; gap: 4mm; }
+  #reportRoot .col { flex: 1; min-width: 0; }
+  #reportRoot .checkline td:first-child { width: 44%; }
+  #reportRoot .photos { display: flex; gap: 3mm; flex-wrap: wrap; }
+  #reportRoot .ph {
+    flex: 1; min-width: 20%; height: 30mm; border: 1pt dashed #9a9a9a; border-radius: 1.5mm;
+    background: #f5f5f5; color: #8a8a8a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 7.4pt; overflow: hidden;
+  }
+  #reportRoot .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #reportRoot .score-wrap { display: flex; gap: 4mm; align-items: stretch; margin-top: 1mm; }
+  #reportRoot .score-box {
+    width: 52mm; border: 1.4pt solid #3d3d3d; border-radius: 2mm;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2mm; background: #fff; flex: none;
+  }
+  #reportRoot .score-box .big { font-size: 24pt; font-weight: 800; color: #3d3d3d; }
+  #reportRoot .score-box .big small { font-size: 10pt; color: #888; }
+  #reportRoot .bar { width: 42mm; height: 3.4mm; background: #e6e6e6; border-radius: 2mm; overflow: hidden; margin: 1.4mm 0 .8mm; }
+  #reportRoot .bar i { display: block; height: 100%; background: linear-gradient(90deg,#f7b500,#e0a200); }
+  #reportRoot .bar i.low { background: linear-gradient(90deg,#d32f2f,#b71c1c); }
+  #reportRoot .score-box .lbl { font-size: 7.4pt; color: #555; text-align: center; }
+  #reportRoot .reco { flex: 1; border: 1pt solid #b5b5b5; border-radius: 2mm; padding: 2mm 3mm; background: #fdf6e0; }
+  #reportRoot .reco h3 { font-size: 8.8pt; margin-bottom: 1mm; color: #3d3d3d; }
+  #reportRoot .reco p { font-size: 7.9pt; white-space: pre-line; }
+  #reportRoot .sig-row { display: flex; gap: 4mm; margin-top: 3mm; }
+  #reportRoot .sig {
+    flex: 1; border: .8pt solid #b5b5b5; border-radius: 1.5mm; padding: 2mm 3mm;
+    font-size: 8pt; min-height: 13mm; background: #fff;
+  }
+  #reportRoot .sig .who { font-weight: 700; color: #3d3d3d; }
+  #reportRoot .sig .line { margin-top: 5mm; border-top: .7pt dotted #888; padding-top: .8mm; color: #777; font-size: 7.2pt; }
+  #reportRoot .foot {
+    position: absolute; bottom: 5mm; right: 11mm; left: 11mm;
+    display: flex; justify-content: space-between;
+    font-size: 6.8pt; color: #8a8a8a;
+    border-top: .7pt solid #d0d0d0; padding-top: 1.2mm;
+  }
+  #reportRoot .foot b { color: #3d3d3d; }
+  #reportRoot .foot .y { color: #c98f00; font-weight: 700; }
+
+  /* ============ PRINT ============ */
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .appbar, .actionbar, .toast, #listView, #formView, .no-print { display: none !important; }
+    #reportView { display: block !important; }
+    #reportRoot .page { margin: 0; box-shadow: none; min-height: auto; height: 297mm; }
+  }
+
+@media print{#bar{display:none}}
+</style></head><body>
+<div id="bar">AutoTrust</div>
+<div id="msg">جاري تحميل التقرير...</div>
+<div id="wrap"><div id="reportRoot"></div></div>
+<script>
+// ---- fill these two values (public by design; NEVER the service_role key) ----
+var SUPABASE_URL = "https://yejjbynenitzylyuuabr.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_74BqCIszJvEqGiBN7Vjgnw_x7KwAFqT";
+// ------------------------------------------------------------------------------
+function fit(){
+  var r=document.getElementById("reportRoot"),w=document.getElementById("wrap");
+  r.style.transform="";r.style.transformOrigin="top right";
+  var pw=r.querySelector(".page"); if(!pw) return;
+  var avail=window.innerWidth, need=pw.offsetWidth+16;
+  if(need>avail){var s=avail/need;r.style.transform="scale("+s+")";r.style.width=need+"px";
+    w.style.height=(r.scrollHeight*s)+"px";} else {r.style.width="";w.style.height="";}
+}
+async function load(){
+  var m=document.getElementById("msg");
+  var id=new URLSearchParams(location.search).get("id");
+  if(!id||!/^[0-9a-f-]{36}$/i.test(id)){m.textContent="رابط التقرير غير صحيح";return;}
+  try{
+    var res=await fetch(SUPABASE_URL+"/rest/v1/rpc/get_report",{method:"POST",
+      headers:{apikey:SUPABASE_ANON_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({p_id:id})});
+    if(!res.ok) throw new Error(res.status);
+    var d=await res.json();
+    if(!d||!d.html){m.textContent="التقرير غير موجود";return;}
+    document.title="AutoTrust - تقرير "+(d.number||"");
+    document.getElementById("reportRoot").innerHTML=d.html;
+    m.style.display="none"; fit();
+  }catch(e){m.textContent="تعذر تحميل التقرير، جرّب مرة أخرى";}
+}
+window.addEventListener("resize",fit);load();
+</script></body></html>
