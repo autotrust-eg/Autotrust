@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أوتوتراست — حاسبة الكشف والطلبات</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; background: #ececec; color: #2b2b2b; direction: rtl; }
+  .appbar { position: sticky; top: 0; z-index: 50; background: #3d3d3d; color: #fff; display: flex; align-items: center; gap: 8px; padding: 10px 12px; flex-wrap: wrap; }
+  .logo { font-size: 20px; font-weight: 800; margin-left: auto; }
+  .logo b { color: #f7b500; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn { font-family: inherit; border: 0; border-radius: 10px; padding: 10px 16px; font-size: 15px; font-weight: 700; background: #f7b500; color: #2b2b2b; cursor: pointer; }
+  .btn.ghost { background: #fff; color: #2b2b2b; border: 1.5px solid #c9c9c9; }
+  .btn.dark { background: #3d3d3d; color: #fff; }
+  .btn.danger { background: #d32f2f; color: #fff; }
+  .btn.small { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+  .tabs .btn { padding: 8px 12px; font-size: 14px; background: #5a5a5a; color: #fff; }
+  .tabs .btn.on { background: #f7b500; color: #2b2b2b; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px 12px 100px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 10px; font-size: 16px; border-right: 4px solid #f7b500; padding-right: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field label { font-size: 13px; font-weight: 700; color: #555; }
+  input, select { font-family: inherit; font-size: 16px; padding: 10px; border: 1.5px solid #c9c9c9; border-radius: 10px; background: #fff; width: 100%; }
+  .hint { font-size: 12px; color: #888; }
+  .result { background: #3d3d3d; color: #fff; border-radius: 12px; padding: 14px; text-align: center; }
+  .result .lbl { font-size: 13px; color: #ddd; }
+  .result .amt { font-size: 38px; font-weight: 800; color: #f7b500; line-height: 1.2; }
+  .result .why { font-size: 12.5px; color: #ccc; margin-top: 4px; }
+  .drink { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; }
+  .drink:last-child { border-bottom: 0; }
+  .drink .nm { flex: 1; font-weight: 700; }
+  .drink .pr { color: #777; font-size: 13px; min-width: 64px; text-align: left; }
+  .qty { display: flex; align-items: center; gap: 6px; }
+  .qty button { width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid #c9c9c9; background: #fff; font-size: 20px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .qty button.plus { background: #f7b500; border-color: #f7b500; }
+  .qty .n { min-width: 26px; text-align: center; font-weight: 800; font-size: 17px; }
+  .tot { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
+  .tot.big { font-size: 20px; font-weight: 800; border-top: 2px solid #3d3d3d; margin-top: 6px; padding-top: 10px; }
+  .actionbar { position: fixed; bottom: 0; right: 0; left: 0; z-index: 50; background: #fff; border-top: 1px solid #ddd; display: flex; gap: 8px; padding: 10px 12px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .actionbar .btn { flex: 1; font-size: 16px; padding: 13px; }
+  .item { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .item .t { font-weight: 800; font-size: 15px; }
+  .item .m { font-size: 12.5px; color: #777; margin: 3px 0 8px; }
+  .ops { display: flex; gap: 6px; flex-wrap: wrap; }
+  .empty { text-align: center; color: #888; padding: 40px 10px; font-size: 14px; }
+  table.ed { width: 100%; border-collapse: collapse; }
+  table.ed td { padding: 4px 3px; }
+  table.ed input { padding: 8px; font-size: 15px; }
+  table.ed td.w1 { width: 34%; }
+  .toast { position: fixed; bottom: 80px; right: 12px; left: 12px; z-index: 60; background: #3d3d3d; color: #fff; text-align: center; padding: 10px; border-radius: 10px; font-size: 14px; display: none; }
+  .hidden { display: none !important; }
+  .daybar { background: #fff8e1; border: 1px solid #f7b500; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-weight: 800; }
+  /* receipt */
+  #receiptView .sheet { background: #fff; max-width: 190mm; margin: 10px auto; padding: 8mm 10mm; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .rhead { display: flex; justify-content: space-between; align-items: stretch; border: 2px solid #3d3d3d; border-radius: 6px; overflow: hidden; margin-bottom: 10px; }
+  .rhead .brand { background: #3d3d3d; color: #fff; padding: 10px 14px; font-size: 22px; font-weight: 800; }
+  .rhead .brand b { color: #f7b500; }
+  .rhead .ttl { background: #f7b500; flex: 1; padding: 10px; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .rhead .meta { padding: 8px 12px; font-size: 12px; line-height: 1.6; }
+  table.rt { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 13px; }
+  table.rt th, table.rt td { border: 1px solid #bbb; padding: 6px 8px; text-align: right; }
+  table.rt th { background: #3d3d3d; color: #fff; }
+  table.rt td.num, table.rt th.num { text-align: left; white-space: nowrap; }
+  table.rt tr.total td { font-weight: 800; font-size: 15px; background: #fff3cc; }
+  @page { size: A4; margin: 10mm; }
+  @media print {
+    body { background: #fff; }
+    .appbar, .actionbar, .toast, .noprint, #calcView, #listView, #priceView { display: none !important; }
+    #receiptView .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div class="logo">أوتو<b>تراست</b></div>
+  <div class="tabs">
+    <button class="btn on" id="tCalc">حاسبة الكشف</button>
+    <button class="btn" id="tList">الطلبات المحفوظة</button>
+    <button class="btn" id="tPrice">الأسعار</button>
+  </div>
+</div>
+
+<!-- ===== الحاسبة ===== -->
+<div id="calcView" class="wrap">
+  <div class="card">
+    <h3>١. بيانات السيارة</h3>
+    <div class="grid2">
+      <div class="field"><label>الماركة</label><select id="brand"></select></div>
+      <div class="field"><label>الموديل</label><input id="model" type="text" placeholder="مثال: صني"></div>
+      <div class="field"><label>سنة الصنع</label><input id="year" type="text" inputmode="numeric" maxlength="4" placeholder="مثال: ٢٠١٥"></div>
+      <div class="field"><label>اسم العميل (اختياري)</label><input id="cust" type="text"></div>
+    </div>
+    <div class="field hidden" id="customRow"><label>سعر الفئة يدويًا (ج.م)، للماركة غير الموجودة</label><input id="customBase" type="text" inputmode="numeric" placeholder="مثال: ٢٠٠٠"></div>
+    <div class="field"><label>تعديل يدوي على السعر (ج.م، اختياري، بالسالب للخصم)</label><input id="adj" type="text" inputmode="numeric" placeholder="0"></div>
+  </div>
+
+  <div class="card">
+    <div class="result">
+      <div class="lbl">رسوم الكشف</div>
+      <div class="amt" id="fee">—</div>
+      <div class="why" id="why">اختار الماركة واكتب سنة الصنع</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>٢. المشروبات</h3>
+    <div id="drinks"></div>
+  </div>
+
+  <div class="card">
+    <h3>٣. الإجمالي</h3>
+    <div class="tot"><span>رسوم الكشف</span><span id="sFee">0</span></div>
+    <div class="tot"><span>المشروبات</span><span id="sDr">0</span></div>
+    <div class="tot big"><span>المطلوب دفعه</span><span id="sAll">0 ج.م</span></div>
+  </div>
+</div>
+
+<!-- ===== الطلبات ===== -->
+<div id="listView" class="wrap hidden">
+  <div id="dayBar" class="daybar"></div>
+  <div id="orders"></div>
+</div>
+
+<!-- ===== الأسعار ===== -->
+<div id="priceView" class="wrap hidden">
+  <div class="card">
+    <h3>حدود الرسوم</h3>
+    <div class="grid2">
+      <div class="field"><label>أقل رسوم (ج.م)</label><input id="pMin" type="text" inputmode="numeric"></div>
+      <div class="field"><label>أعلى رسوم (ج.م)</label><input id="pMax" type="text" inputmode="numeric"></div>
+      <div class="field"><label>تقريب لأقرب (ج.م)</label><input id="pRound" type="text" inputmode="numeric"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>تعديل السعر حسب سنة الصنع (٪)</h3>
+    <div class="hint">السعر النهائي = سعر الماركة × (١ + النسبة). مثال: -30 يعني أقل ٣٠٪، 20 يعني أكتر ٢٠٪.</div>
+    <table class="ed" id="bandTbl"></table>
+  </div>
+  <div class="card">
+    <h3>أسعار الماركات (للموديلات ٢٠١١ إلى ٢٠١٦)</h3>
+    <table class="ed" id="brandTbl"></table>
+    <button class="btn ghost small" id="addBrand">+ ماركة جديدة</button>
+  </div>
+  <div class="card">
+    <h3>أسعار المشروبات</h3>
+    <table class="ed" id="drinkTbl"></table>
+    <button class="btn ghost small" id="addDrink">+ مشروب جديد</button>
+  </div>
+  <div class="card">
+    <button class="btn danger small" id="resetP">رجوع للأسعار الأصلية</button>
+  </div>
+</div>
+
+<!-- ===== الإيصال ===== -->
+<div id="receiptView" class="wrap hidden">
+  <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <button class="btn" id="rPrint">🖨️ طباعة / حفظ PDF</button>
+    <button class="btn ghost" id="rBack">رجوع</button>
+  </div>
+  <div class="hint noprint" style="margin-bottom:6px">لحفظها PDF: اضغط طباعة وبعدين اختار "حفظ كـ PDF" أو "Save as PDF".</div>
+  <div class="sheet" id="rSheet"></div>
+</div>
+
+<div class="actionbar" id="actionbar">
+  <button class="btn dark" id="bSave">حفظ الطلب</button>
+  <button class="btn" id="bSaveShow">حفظ وعرض الإيصال</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   الأسعار الأصلية. تقدر تعدلها من تاب "الأسعار" جوه التطبيق،
+   أو تغيرها هنا في الملف.
+   سعر الماركة = رسوم الكشف لموديلات ٢٠١١ إلى ٢٠١٦ (ج.م).
+   ============================================================ */
+var DEFAULTS = {
+  min: 1200, max: 5000, round: 50,
+  bands: [   /* لحد سنة الصنع (شامل) : نسبة التعديل % */
+    { upTo: 2005, pct: -30 },
+    { upTo: 2010, pct: -12 },
+    { upTo: 2016, pct: 0 },
+    { upTo: 2020, pct: 10 },
+    { upTo: 9999, pct: 20 }
+  ],
+  brands: [
+    { n: "ديوو", p: 1700 }, { n: "شيفروليه", p: 1700 }, { n: "نيسان", p: 1700 },
+    { n: "هيونداي", p: 1800 }, { n: "كيا", p: 1800 }, { n: "فيات", p: 1700 },
+    { n: "رينو", p: 1700 }, { n: "سكودا", p: 1900 }, { n: "سوزوكي", p: 1700 },
+    { n: "لادا", p: 1500 }, { n: "أوبل", p: 1800 }, { n: "بيجو", p: 1800 },
+    { n: "سيتروين", p: 1800 }, { n: "تويوتا", p: 1900 }, { n: "ميتسوبيشي", p: 1900 },
+    { n: "مازدا", p: 1950 }, { n: "هوندا", p: 2000 }, { n: "سيات", p: 1950 },
+    { n: "فورد", p: 2000 }, { n: "فولكس فاجن", p: 2050 },
+    { n: "صيني (شيري، إم جي، بي واي دي، جيلي، هافال...)", p: 1750 },
+    { n: "فولفو", p: 2100 }, { n: "ميني", p: 2400 }, { n: "إنفينيتي", p: 2450 },
+    { n: "مرسيدس", p: 2450 }, { n: "لكزس", p: 2600 }, { n: "أودي", p: 2600 },
+    { n: "بي إم دبليو", p: 2750 }, { n: "جيب", p: 3000 }, { n: "جاغوار", p: 3000 },
+    { n: "بورش", p: 3500 }, { n: "رينج روفر / لاند روفر", p: 4550 }
+  ],
+  drinks: [
+    { n: "بيبسي", p: 20 }, { n: "إسبريسو", p: 40 }, { n: "قهوة", p: 30 }, { n: "شاي", p: 20 }
+  ]
+};
+var KEY_P = "autotrust_fees_prices_v1", KEY_O = "autotrust_fees_orders_v1";
+var P = loadPrices();
+var qty = {};          /* اسم المشروب -> عدد */
+var editingId = null;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function num(v) {   /* يقبل الأرقام العربية */
+  var s = String(v == null ? "" : v).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+    .replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }).replace(/[^\d.\-]/g, "");
+  var n = parseFloat(s); return isNaN(n) ? null : n;
+}
+function money(n) { return (Math.round(n)).toLocaleString("en-US") + " ج.م"; }
+function toast(t) { var e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = "none"; }, 1800); }
+
+function loadPrices() {
+  try { var s = localStorage.getItem(KEY_P); if (s) { var o = JSON.parse(s); if (o && o.brands && o.bands && o.drinks) return o; } } catch (e) {}
+  return clone(DEFAULTS);
+}
+function savePrices() { try { localStorage.setItem(KEY_P, JSON.stringify(P)); } catch (e) {} }
+function loadOrders() { try { return JSON.parse(localStorage.getItem(KEY_O) || "[]") || []; } catch (e) { return []; } }
+function saveOrders(a) { try { localStorage.setItem(KEY_O, JSON.stringify(a)); return true; } catch (e) { return false; } }
+
+/* ============ حساب الرسوم ============ */
+function calcFee(base, year, prices) {
+  prices = prices || P;
+  var pct = 0, i;
+  var bands = prices.bands.slice().sort(function (a, b) { return a.upTo - b.upTo; });
+  for (i = 0; i < bands.length; i++) { if (year <= bands[i].upTo) { pct = bands[i].pct; break; } }
+  var raw = base * (1 + pct / 100);
+  var r = prices.round > 0 ? prices.round : 1;
+  var fee = Math.round(raw / r) * r;
+  fee = Math.max(prices.min, Math.min(prices.max, fee));
+  return { fee: fee, pct: pct, raw: raw };
+}
+function currentBase() {
+  var v = $("brand").value;
+  if (v === "__other") return num($("customBase").value);
+  var b = P.brands[parseInt(v, 10)];
+  return b ? b.p : null;
+}
+function current() {
+  var year = num($("year").value), base = currentBase();
+  var adj = num($("adj").value) || 0;
+  var o = { base: base, year: year, ok: false, fee: 0, pct: 0 };
+  if (base != null && year != null && year >= 1980 && year <= 2035) {
+    var c = calcFee(base, year);
+    o.ok = true; o.pct = c.pct; o.fee = Math.max(0, c.fee + adj); o.adj = adj;
+  }
+  return o;
+}
+function drinksTotal() {
+  var t = 0; P.drinks.forEach(function (d) { t += (qty[d.n] || 0) * d.p; }); return t;
+}
+function brandName() {
+  var v = $("brand").value;
+  if (v === "__other") return "أخرى";
+  var b = P.brands[parseInt(v, 10)]; return b ? b.n : "";
+}
+
+/* ============ رسم الشاشات ============ */
+function fillBrands(keep) {
+  var h = '<option value="">اختار الماركة...</option>';
+  P.brands.forEach(function (b, i) { h += '<option value="' + i + '">' + esc(b.n) + '</option>'; });
+  h += '<option value="__other">أخرى (اكتب السعر يدويًا)</option>';
+  $("brand").innerHTML = h; if (keep != null) $("brand").value = keep;
+}
+function renderDrinks() {
+  var h = "";
+  P.drinks.forEach(function (d, i) {
+    h += '<div class="drink"><span class="nm">' + esc(d.n) + '</span><span class="pr">' + d.p + ' ج.م</span>' +
+      '<span class="qty"><button data-m="' + i + '">−</button><span class="n" id="q' + i + '">' + (qty[d.n] || 0) + '</span><button class="plus" data-p="' + i + '">+</button></span></div>';
+  });
+  $("drinks").innerHTML = h || '<div class="hint">مفيش مشروبات. زوّدها من تاب الأسعار.</div>';
+}
+function refresh() {
+  $("customRow").classList.toggle("hidden", $("brand").value !== "__other");
+  var c = current();
+  if (c.ok) {
+    $("fee").textContent = money(c.fee);
+    var why = "سعر الفئة " + money(c.base) + " ، سنة " + c.year + " (" + (c.pct > 0 ? "+" : "") + c.pct + "٪)";
+    if (c.adj) why += " ، تعديل يدوي " + (c.adj > 0 ? "+" : "") + c.adj;
+    $("why").textContent = why;
+  } else {
+    $("fee").textContent = "—";
+    $("why").textContent = "اختار الماركة واكتب سنة الصنع (٤ أرقام)";
+  }
+  var dr = drinksTotal();
+  $("sFee").textContent = c.ok ? money(c.fee) : "0 ج.م";
+  $("sDr").textContent = money(dr);
+  $("sAll").textContent = money((c.ok ? c.fee : 0) + dr);
+}
+function show(which) {
+  ["calc", "list", "price", "receipt"].forEach(function (k) { $(k + "View").classList.toggle("hidden", k !== which); });
+  $("actionbar").classList.toggle("hidden", which !== "calc");
+  $("tCalc").classList.toggle("on", which === "calc" || which === "receipt");
+  $("tList").classList.toggle("on", which === "list");
+  $("tPrice").classList.toggle("on", which === "price");
+  window.scrollTo(0, 0);
+  if (which === "list") renderOrders();
+  if (which === "price") renderPrices();
+}
+
+/* ============ تاب الأسعار ============ */
+function renderPrices() {
+  $("pMin").value = P.min; $("pMax").value = P.max; $("pRound").value = P.round;
+  var h = '';
+  P.bands.forEach(function (b, i) {
+    h += '<tr><td>موديل لحد</td><td class="w1"><input data-bk="upTo" data-i="' + i + '" value="' + (b.upTo >= 9999 ? "أحدث" : b.upTo) + '"' + (b.upTo >= 9999 ? ' disabled' : '') + '></td><td>نسبة ٪</td><td class="w1"><input data-bk="pct" data-i="' + i + '" value="' + b.pct + '"></td></tr>';
+  });
+  $("bandTbl").innerHTML = h;
+  h = '';
+  P.brands.forEach(function (b, i) {
+    h += '<tr><td><input data-bn="n" data-i="' + i + '" value="' + esc(b.n) + '"></td><td class="w1"><input data-bn="p" data-i="' + i + '" value="' + b.p + '" inputmode="numeric"></td><td><button class="btn danger small" data-delb="' + i + '">حذف</button></td></tr>';
+  });
+  $("brandTbl").innerHTML = h;
+  h = '';
+  P.drinks.forEach(function (d, i) {
+    h += '<tr><td><input data-dn="n" data-i="' + i + '" value="' + esc(d.n) + '"></td><td class="w1"><input data-dn="p" data-i="' + i + '" value="' + d.p + '" inputmode="numeric"></td><td><button class="btn danger small" data-deld="' + i + '">حذف</button></td></tr>';
+  });
+  $("drinkTbl").innerHTML = h;
+}
+function afterPriceChange() { savePrices(); var k = $("brand").value; fillBrands(k); renderDrinks(); refresh(); }
+document.addEventListener("input", function (e) {
+  var t = e.target, d = t.dataset || {}, i = parseInt(d.i, 10);
+  if (t.id === "pMin" || t.id === "pMax" || t.id === "pRound") {
+    var n = num(t.value); if (n == null) return;
+    P[t.id === "pMin" ? "min" : t.id === "pMax" ? "max" : "round"] = n; savePrices(); refresh(); return;
+  }
+  if (d.bk) { var v = num(t.value); if (v == null) return; P.bands[i][d.bk] = v; savePrices(); refresh(); return; }
+  if (d.bn) {
+    if (d.bn === "n") P.brands[i].n = t.value; else { var v2 = num(t.value); if (v2 == null) return; P.brands[i].p = v2; }
+    afterPriceChange(); return;
+  }
+  if (d.dn) {
+    if (d.dn === "n") { var old = P.drinks[i].n; P.drinks[i].n = t.value; if (qty[old] != null) { qty[t.value] = qty[old]; delete qty[old]; } }
+    else { var v3 = num(t.value); if (v3 == null) return; P.drinks[i].p = v3; }
+    savePrices(); renderDrinks(); refresh(); return;
+  }
+  if (t.closest && (t.closest("#calcView"))) refresh();
+});
+document.addEventListener("change", function (e) { if (e.target.id === "brand") refresh(); });
+document.addEventListener("click", function (e) {
+  var t = e.target; if (!t.dataset) return; var d = t.dataset;
+  if (d.p != null && d.p !== "") { var dr = P.drinks[+d.p]; qty[dr.n] = (qty[dr.n] || 0) + 1; renderDrinks(); refresh(); }
+  else if (d.m != null && d.m !== "") { var dm = P.drinks[+d.m]; qty[dm.n] = Math.max(0, (qty[dm.n] || 0) - 1); renderDrinks(); refresh(); }
+  else if (d.delb != null) { { P.brands.splice(+d.delb, 1); $("brand").value = ""; savePrices(); fillBrands(""); renderPrices(); refresh(); } }
+  else if (d.deld != null) { { P.drinks.splice(+d.deld, 1); savePrices(); renderPrices(); renderDrinks(); refresh(); } }
+  else if (d.view) { show(d.view); }
+  else if (d.oshow != null) { showSaved(d.oshow); }
+  else if (d.oedit != null) { loadOrder(d.oedit); }
+  else if (d.odel != null) { if (confirm("حذف الطلب؟")) { saveOrders(loadOrders().filter(function (o) { return o.id !== d.odel; })); renderOrders(); } }
+});
+$("tCalc").onclick = function () { show("calc"); };
+$("tList").onclick = function () { show("list"); };
+$("tPrice").onclick = function () { show("price"); };
+$("addBrand").onclick = function () { P.brands.push({ n: "ماركة جديدة", p: 2000 }); savePrices(); fillBrands($("brand").value); renderPrices(); };
+$("addDrink").onclick = function () { P.drinks.push({ n: "مشروب جديد", p: 25 }); savePrices(); renderPrices(); renderDrinks(); };
+$("resetP").onclick = function () { if (confirm("ترجع كل الأسعار للأصلية؟")) { P = clone(DEFAULTS); savePrices(); $("brand").value = ""; fillBrands(""); renderPrices(); renderDrinks(); refresh(); toast("اتعملت إعادة ضبط"); } };
+
+/* ============ الطلبات ============ */
+function collect() {
+  var c = current(), items = [];
+  P.drinks.forEach(function (d) { if (qty[d.n]) items.push({ n: d.n, p: d.p, q: qty[d.n] }); });
+  return {
+    id: editingId || ("o" + Date.now().toString(36)), ts: Date.now(),
+    brand: brandName(), model: $("model").value.trim(), year: c.year, cust: $("cust").value.trim(),
+    base: c.base, pct: c.pct, adj: c.adj || 0, fee: c.ok ? c.fee : 0, drinks: items,
+    dtotal: drinksTotal(), total: (c.ok ? c.fee : 0) + drinksTotal(),
+    form: { brand: $("brand").value, customBase: $("customBase").value, model: $("model").value, year: $("year").value, cust: $("cust").value, adj: $("adj").value }
+  };
+}
+function saveCurrent() {
+  var c = current();
+  if (!c.ok) { toast("اختار الماركة واكتب سنة الصنع الأول"); return null; }
+  var o = collect(), arr = loadOrders(), i, found = false;
+  for (i = 0; i < arr.length; i++) if (arr[i].id === o.id) { arr[i] = o; found = true; }
+  if (!found) arr.unshift(o);
+  if (!saveOrders(arr)) { toast("مقدرش يحفظ على المتصفح ده"); return null; }
+  editingId = o.id; toast("اتحفظ ✅"); return o;
+}
+function dayKey(ts) { var d = new Date(ts); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function fmtDate(ts) { var d = new Date(ts); return d.toLocaleDateString("ar-EG") + " " + d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); }
+function renderOrders() {
+  var arr = loadOrders(), today = dayKey(Date.now()), tt = 0, tc = 0;
+  arr.forEach(function (o) { if (dayKey(o.ts) === today) { tt += o.total; tc++; } });
+  $("dayBar").innerHTML = 'النهارده: ' + tc + ' طلب، إجمالي ' + money(tt);
+  if (!arr.length) { $("orders").innerHTML = '<div class="empty">مفيش طلبات محفوظة لسه.</div>'; return; }
+  var h = "";
+  arr.forEach(function (o) {
+    h += '<div class="item"><div class="t">' + esc(o.brand) + " " + esc(o.model) + " " + (o.year || "") + ' — ' + money(o.total) + '</div>' +
+      '<div class="m">' + fmtDate(o.ts) + (o.cust ? " • " + esc(o.cust) : "") + '</div>' +
+      '<div class="ops"><button class="btn small" data-oshow="' + o.id + '">إيصال</button><button class="btn ghost small" data-oedit="' + o.id + '">تعديل</button><button class="btn danger small" data-odel="' + o.id + '">حذف</button></div></div>';
+  });
+  $("orders").innerHTML = h;
+}
+function findOrder(id) { return loadOrders().filter(function (o) { return o.id === id; })[0]; }
+function loadOrder(id) {
+  var o = findOrder(id); if (!o) return;
+  fillBrands(o.form.brand);
+  $("model").value = o.form.model; $("year").value = o.form.year; $("cust").value = o.form.cust;
+  $("customBase").value = o.form.customBase; $("adj").value = o.form.adj;
+  qty = {}; o.drinks.forEach(function (d) { qty[d.n] = d.q; });
+  editingId = o.id; renderDrinks(); refresh(); show("calc");
+}
+function newOrder() {
+  editingId = null; qty = {};
+  ["model", "year", "cust", "customBase", "adj"].forEach(function (k) { $(k).value = ""; });
+  $("brand").value = ""; renderDrinks(); refresh();
+}
+function showSaved(id) { var o = findOrder(id); if (o) { buildReceipt(o); show("receipt"); } }
+
+/* ============ الإيصال ============ */
+function buildReceipt(o) {
+  var rows = "";
+  rows += '<tr><td>رسوم كشف: ' + esc(o.brand) + " " + esc(o.model) + " " + (o.year || "") + '</td><td class="num">1</td><td class="num">' + money(o.fee) + '</td><td class="num">' + money(o.fee) + '</td></tr>';
+  o.drinks.forEach(function (d) { rows += '<tr><td>' + esc(d.n) + '</td><td class="num">' + d.q + '</td><td class="num">' + money(d.p) + '</td><td class="num">' + money(d.p * d.q) + '</td></tr>'; });
+  $("rSheet").innerHTML =
+    '<div class="rhead"><div class="brand">أوتو<b>تراست</b></div><div class="ttl">إيصال كشف وطلبات</div>' +
+    '<div class="meta">رقم: ' + esc(o.id.slice(-6).toUpperCase()) + '<br>التاريخ: ' + fmtDate(o.ts) + '</div></div>' +
+    (o.cust ? '<div style="margin-bottom:8px;font-size:14px"><b>العميل:</b> ' + esc(o.cust) + '</div>' : '') +
+    '<table class="rt"><tr><th>البند</th><th class="num">الكمية</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr>' + rows +
+    '<tr class="total"><td colspan="3">المطلوب دفعه</td><td class="num">' + money(o.total) + '</td></tr></table>' +
+    '<div style="font-size:11px;color:#777">شكرًا لتعاملكم مع أوتوتراست</div>';
+}
+$("bSave").onclick = function () { var o = saveCurrent(); if (o) { newOrder(); } };
+$("bSaveShow").onclick = function () { var o = saveCurrent(); if (o) { buildReceipt(o); show("receipt"); } };
+$("rPrint").onclick = function () { window.print(); };
+$("rBack").onclick = function () { show("calc"); };
+
+/* ============ تشغيل ============ */
+fillBrands(""); renderDrinks(); refresh(); show("calc");
+
+/* اختبار ذاتي: افتح الصفحة بـ ?selftest=1 */
+(function () {
+  if (!/[?&]selftest=1/.test(location.search)) return;
+  var D = clone(DEFAULTS), out = [], ok = true;
+  function bp(name) { return D.brands.filter(function (b) { return b.n.indexOf(name) === 0; })[0].p; }
+  var cases = [["ديوو", 2003, 1200], ["ديوو", 2008, 1500], ["نيسان", 2015, 1700], ["صيني", 2022, 2100], ["فولفو", 2022, 2500], ["مرسيدس", 2018, 2700], ["بي إم", 2022, 3300], ["رينج", 2017, 5000]];
+  cases.forEach(function (c) { var f = calcFee(bp(c[0]), c[1], D).fee; if (f !== c[2]) { ok = false; out.push("FAIL " + c[0] + " " + c[1] + " got " + f + " want " + c[2]); } });
+  if (num("٢٠١٥") !== 2015) { ok = false; out.push("FAIL arabic digits"); }
+  out.push(ok ? "SELFTEST PASS" : "SELFTEST FAIL");
+  var d = document.createElement("pre"); d.id = "selftest"; d.textContent = out.join(" | "); document.body.appendChild(d);
+})();
+</script>
+</body>
+</html>
