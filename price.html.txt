@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أوتوتراست — سعر كشف عربيتك</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; background: #ececec; color: #2b2b2b; direction: rtl; }
+  .appbar { background: #3d3d3d; color: #fff; display: flex; align-items: center; gap: 8px; padding: 14px 12px; }
+  .logo { font-size: 22px; font-weight: 800; }
+  .logo b { color: #f7b500; }
+  .tag { margin-right: auto; font-size: 13px; color: #ddd; }
+  .hero { background: #3d3d3d; color: #fff; padding: 6px 12px 18px; }
+  .hero h1 { margin: 0 0 6px; font-size: 21px; }
+  .hero p { margin: 0; font-size: 14px; color: #ddd; line-height: 1.7; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px 12px 110px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 10px; font-size: 16px; border-right: 4px solid #f7b500; padding-right: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field label { font-size: 13px; font-weight: 700; color: #555; }
+  input { font-family: inherit; font-size: 16px; padding: 10px; border: 1.5px solid #c9c9c9; border-radius: 10px; background: #fff; width: 100%; }
+  .hint { font-size: 12px; color: #888; }
+  .grouplbl { font-size: 13px; font-weight: 700; color: #555; margin: 10px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: inherit; font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 10px; border: 1.5px solid #c9c9c9; background: #fff; color: #2b2b2b; cursor: pointer; }
+  .chip.on { background: #f7b500; border-color: #f7b500; }
+  .note { background: #fff8e1; border: 1px solid #f7b500; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; margin-top: 10px; }
+  .result { background: #3d3d3d; color: #fff; border-radius: 12px; padding: 14px; text-align: center; margin-top: 12px; }
+  .result .lbl { font-size: 13px; color: #ddd; }
+  .result .amt { font-size: 38px; font-weight: 800; color: #f7b500; line-height: 1.2; }
+  .result .why { font-size: 12.5px; color: #ccc; margin-top: 4px; }
+  .facts { display: flex; gap: 10px; }
+  .facts .f { flex: 1; background: #fff; border-radius: 12px; padding: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .facts .f .t { font-size: 12px; color: #777; }
+  .facts .f .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
+  .actionbar { position: fixed; bottom: 0; right: 0; left: 0; z-index: 50; background: #fff; border-top: 1px solid #ddd; padding: 10px 12px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .wa { display: block; text-align: center; text-decoration: none; font-size: 17px; font-weight: 800; padding: 14px; border-radius: 10px; background: #25d366; color: #fff; max-width: 736px; margin: 0 auto; }
+  .foot { text-align: center; font-size: 12px; color: #888; padding: 4px 12px 14px; line-height: 1.8; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div class="logo">أوتو<b>تراست</b></div>
+  <div class="tag">فحص شامل قبل الشراء</div>
+</div>
+<div class="hero">
+  <h1>اعرف سعر كشف عربيتك</h1>
+  <p>اختار الماركة وسنة الصنع وهيظهرلك سعر الكشف فورًا. الكشف بياخد حوالي ساعة، والحجز بيتم على واتساب.</p>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <h3>عربيتك</h3>
+    <div class="field"><label>دوّر على الماركة</label><input id="search" type="text" placeholder="اكتب اسم الماركة..."></div>
+    <div id="groups"></div>
+    <div class="note hidden" id="noMatch">مفيش ماركة بالاسم ده — ابعتلنا على واتساب وهنرد عليك بالسعر.</div>
+    <div class="note" id="missing">ماركتك مش موجودة؟ ابعتلنا على واتساب وهنرد عليك بالسعر.</div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="field"><label>سنة الصنع</label><input id="year" type="text" inputmode="numeric" maxlength="4" placeholder="مثال: 2018"></div>
+      <div class="field"><label>الموديل (اختياري)</label><input id="model" type="text" placeholder="مثال: صني"></div>
+    </div>
+    <div class="result hidden" id="result">
+      <div class="lbl">سعر الكشف</div>
+      <div class="amt" id="amt"></div>
+      <div class="why" id="why"></div>
+    </div>
+  </div>
+
+  <div class="facts">
+    <div class="f"><div class="t">مدة الكشف</div><div class="v">حوالي ساعة</div></div>
+    <div class="f"><div class="t">طريقة الحجز</div><div class="v">رسالة واتساب</div></div>
+  </div>
+
+  <div class="foot">الأسعار محدّثة ديسمبر ٢٠٢٦ — الصفحة دي لحساب السعر بس، والحجز بيتم على واتساب.</div>
+</div>
+
+<div class="actionbar">
+  <a class="wa" id="waBtn" href="#" target="_blank" rel="noopener">احجز على واتساب</a>
+</div>
+
+<script>
+var WHATSAPP = "201200111982";
+var MIN_FEE = 1200, MAX_FEE = 5000, ROUND = 50;
+var BANDS = [
+  { upTo: 2005, pct: -30 },
+  { upTo: 2010, pct: -12 },
+  { upTo: 2016, pct: 0 },
+  { upTo: 2020, pct: 10 },
+  { upTo: 9999, pct: 20 }
+];
+var GROUPS = [
+  { label: "ماركات منتشرة", brands: [
+    ["ديوو",1700],["شيفروليه",1700],["نيسان",1700],["هيونداي",1800],["كيا",1800],
+    ["فيات",1700],["رينو",1700],["سكودا",1900],["سوزوكي",1700],["لادا",1500],
+    ["أوبل",1800],["بيجو",1800],["سيتروين",1800],["تويوتا",1900],["ميتسوبيشي",1900],
+    ["مازدا",1950],["هوندا",2000],["سيات",1950],["فورد",2000],["فولكس فاجن",2050],
+    ["داسيا",1600],["بروتون",1600],["سانج يونج",1800],["سوبارو",2000],["إيسوزو",1900],
+    ["تاتا",1500],["ماهيندرا",1500],["سمارت",1800],["ألفا روميو",2100],["كرايسلر",2100],["دودج",2200]
+  ]},
+  { label: "ماركات صينية", brands: [
+    ["إم جي",1750],["شيري",1750],["بي واي دي",1750],["جيلي",1750],["هافال",1750],
+    ["شانجان",1750],["جاك",1750],["جريت وول",1750],["دونج فنج",1750],["فوتون",1750],
+    ["جيتور",1750],["أومودا",1750],["جايكو",1750],["إكسيد",1900],["بيستون",1750],
+    ["فاو",1700],["كايي",1700],["زوتي",1600],["بريليانس",1600],["صيني أخرى",1750]
+  ]},
+  { label: "ماركات فاخرة", brands: [
+    ["فولفو",2100],["ميني",2400],["إنفينيتي",2450],["مرسيدس",2450],["لكزس",2600],
+    ["أودي",2600],["بي إم دبليو",2750],["جيب",3000],["جاغوار",3000],["بورش",3500],
+    ["رينج روفر / لاند روفر",4550],["جنيسيس",2600],["كاديلاك",2600],["جي إم سي",2700],["لينكولن",2600],
+    ["تسلا",2800],["هامر",2800],["مازيراتي",3200],["لوتس",3200],["أستون مارتن",4200],
+    ["بنتلي",4800],["رولز رويس",5000],["فيراري",4800],["لامبورجيني",4800],["مكلارين",4600]
+  ]}
+];
+
+var selected = "";
+var groupsEl = document.getElementById("groups");
+
+function num(v) {
+  var s = String(v == null ? "" : v).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/[^\d]/g, "");
+  var n = parseInt(s, 10); return isNaN(n) ? null : n;
+}
+function money(n) { return Math.round(n).toLocaleString("en-US") + " ج.م"; }
+function findBrand(name) {
+  for (var g = 0; g < GROUPS.length; g++)
+    for (var i = 0; i < GROUPS[g].brands.length; i++)
+      if (GROUPS[g].brands[i][0] === name) return { n: name, p: GROUPS[g].brands[i][1] };
+  return null;
+}
+function calcFee(base, year) {
+  var pct = 0;
+  var bands = BANDS.slice().sort(function (a, b) { return a.upTo - b.upTo; });
+  for (var i = 0; i < bands.length; i++) { pct = bands[i].pct; if (year <= bands[i].upTo) break; }
+  var raw = base * (1 + pct / 100);
+  var fee = Math.round(raw / ROUND) * ROUND;
+  fee = Math.max(MIN_FEE, Math.min(MAX_FEE, fee));
+  return { fee: fee, pct: pct };
+}
+
+function renderGroups() {
+  var term = document.getElementById("search").value.trim();
+  var h = "", any = false;
+  GROUPS.forEach(function (g) {
+    var items = g.brands.filter(function (b) { return !term || b[0].indexOf(term) !== -1; });
+    if (!items.length) return;
+    any = true;
+    h += '<div class="grouplbl">' + g.label + '</div><div class="chips">';
+    items.forEach(function (b) {
+      h += '<button type="button" class="chip' + (selected === b[0] ? " on" : "") + '" data-brand="' + b[0] + '">' + b[0] + '</button>';
+    });
+    h += '</div>';
+  });
+  groupsEl.innerHTML = h;
+  document.getElementById("noMatch").classList.toggle("hidden", any || !term);
+  document.getElementById("missing").classList.toggle("hidden", !!term && !any);
+  var chips = groupsEl.querySelectorAll(".chip");
+  chips.forEach(function (c) {
+    c.addEventListener("click", function () {
+      selected = c.getAttribute("data-brand");
+      renderGroups();
+      refresh();
+    });
+  });
+}
+
+function refresh() {
+  var brand = findBrand(selected);
+  var year = num(document.getElementById("year").value);
+  var model = document.getElementById("model").value.trim();
+  var res = document.getElementById("result");
+  var msg;
+  if (brand && year !== null && year >= 1950 && year <= 2027) {
+    var c = calcFee(brand.p, year);
+    res.classList.remove("hidden");
+    document.getElementById("amt").textContent = money(c.fee);
+    var desc = brand.n + (model ? " " + model : "") + " موديل " + year;
+    document.getElementById("why").textContent = desc + " — سعر الفئة " + money(brand.p) + (c.pct !== 0 ? "، تعديل السنة " + (c.pct > 0 ? "+" : "") + c.pct + "٪" : "");
+    msg = "أهلاً AutoTrust، جيت من لينك الأسعار. عايز أحجز كشف لعربية " + desc + ". السعر اللي ظهرلي: " + money(c.fee) + ".";
+  } else {
+    res.classList.add("hidden");
+    msg = "أهلاً AutoTrust، جيت من لينك الأسعار. عايز أستفسر عن سعر كشف عربيتي.";
+  }
+  document.getElementById("waBtn").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+}
+
+document.getElementById("search").addEventListener("input", renderGroups);
+document.getElementById("year").addEventListener("input", refresh);
+document.getElementById("model").addEventListener("input", refresh);
+renderGroups();
+refresh();
+</script>
+</body>
+</html>
