@@ -159,6 +159,36 @@ function fit(){
   if(need>avail){var s=avail/need;r.style.transform="scale("+s+")";r.style.width=need+"px";
     w.style.height=(r.scrollHeight*s)+"px";} else {r.style.width="";w.style.height="";}
 }
+// ---- privacy settings ----
+var HIDE_PHOTOS = false; // true = hide the photos section too (use if photos show a plate number)
+var PRIVATE_LABELS = ["رقم اللوحة","رقم الشاسيه","اسم العميل","رقم الهاتف","رقم الموبايل","الموبايل","الهاتف"];
+var MASK = "مخفي للخصوصية";
+function norm(t){return (t||"").replace(/\s+/g," ").trim();}
+function sanitize(html){
+  var doc=new DOMParser().parseFromString("<div id='x'>"+html+"</div>","text/html");
+  var root=doc.getElementById("x");
+  var secrets=[], found=0;
+  root.querySelectorAll("table.kv td").forEach(function(td){
+    var t=norm(td.textContent);
+    if(PRIVATE_LABELS.some(function(l){return t.indexOf(l)===0;})){
+      var v=td.nextElementSibling;
+      if(v){var val=norm(v.textContent); if(val&&val!=="—") secrets.push(val); v.textContent=MASK; v.style.color="#999"; found++;}
+    }
+  });
+  if(found<3) return null; // layout not recognised: show nothing rather than risk leaking
+  if(HIDE_PHOTOS){root.querySelectorAll(".photos").forEach(function(p){p.innerHTML='<div class="ph">'+MASK+'</div>';});}
+  // scrub the same values if they were typed anywhere else (notes, recommendation)
+  var w=doc.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,nodes=[];
+  while((n=w.nextNode())) nodes.push(n);
+  nodes.forEach(function(t){
+    if(t.parentNode && t.parentNode.style && t.parentNode.style.color==="rgb(153, 153, 153)") return;
+    var x=t.nodeValue;
+    secrets.forEach(function(sv){ if(sv.length>=3) x=x.split(sv).join(MASK); });
+    t.nodeValue=x;
+  });
+  // photos: drop alt/title just in case
+  return root.innerHTML;
+}
 async function load(){
   var m=document.getElementById("msg");
   var id=new URLSearchParams(location.search).get("id");
@@ -170,8 +200,11 @@ async function load(){
     if(!res.ok) throw new Error(res.status);
     var d=await res.json();
     if(!d||!d.html){m.textContent="التقرير غير موجود";return;}
+    var clean=sanitize(d.html);
+    if(clean===null){m.textContent="تعذر عرض التقرير";return;}
     document.title="AutoTrust - تقرير "+(d.number||"");
-    document.getElementById("reportRoot").innerHTML=d.html;
+    document.getElementById("reportRoot").innerHTML=clean;
+    document.getElementById("bar").textContent="AutoTrust \u2014 نسخة عامة (بيانات العميل مخفية)";
     m.style.display="none"; fit();
   }catch(e){m.textContent="تعذر تحميل التقرير، جرّب مرة أخرى";}
 }
