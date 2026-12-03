@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>أوتوتراست — الحجوزات (للموظفين)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif; background: #ececec; color: #2b2b2b; direction: rtl; }
+  .appbar { background: #3d3d3d; color: #fff; display: flex; align-items: center; gap: 8px; padding: 14px 12px; }
+  .logo { font-size: 22px; font-weight: 800; } .logo b { color: #f7b500; }
+  .tag { margin-right: auto; font-size: 13px; color: #ddd; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .btn { font-family: inherit; border: 0; border-radius: 10px; padding: 10px 14px; font-size: 15px; font-weight: 700; background: #f7b500; color: #2b2b2b; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn.ghost { background: #fff; border: 1.5px solid #c9c9c9; }
+  .btn.small { padding: 7px 10px; font-size: 13px; }
+  .btn.wa { background: #25d366; color: #fff; }
+  input { font-family: inherit; font-size: 16px; padding: 10px; border: 1.5px solid #c9c9c9; border-radius: 10px; width: 100%; margin-bottom: 8px; }
+  .hint { font-size: 12.5px; color: #888; margin: 6px 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tabs .btn.on { background: #f7b500; border-color: #f7b500; }
+  .bk h4 { margin: 0 0 6px; font-size: 17px; }
+  .bk .row { font-size: 14px; line-height: 1.9; }
+  .bk .row b { color: #555; }
+  .st { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 10px; color: #fff; }
+  .st.new { background: #d32f2f; } .st.confirmed { background: #2e9e4f; } .st.done { background: #777; } .st.cancelled { background: #aaa; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="appbar"><div class="logo">أوتو<b>تراست</b></div><div class="tag">الحجوزات</div></div>
+<div class="wrap">
+  <div class="card" id="loginBox">
+    <div style="font-weight:700;margin-bottom:6px">☁️ تسجيل الدخول</div>
+    <input id="em" type="email" placeholder="الإيميل" autocapitalize="off" autocomplete="username">
+    <input id="pw" type="password" placeholder="الباسورد" autocomplete="current-password">
+    <div id="lmsg" class="hint"></div>
+    <button class="btn" onclick="doLogin()">دخول</button>
+  </div>
+
+  <div id="listBox" class="hidden">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>متصل: <b dir="ltr" id="who"></b></div>
+        <button class="btn small" onclick="load()">🔄 تحديث</button>
+        <button class="btn ghost small" onclick="logout()">خروج</button>
+      </div>
+      <div class="hint" id="msg"></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+var SB_URL = "https://yejjbynenitzylyuuabr.supabase.co";
+var SB_KEY = "sb_publishable_74BqCIszJvEqGiBN7Vjgnw_x7KwAFqT";
+var SES_KEY = "autotrust_sb_session";   // same login session as the main app: logged in there = logged in here
+var STATUS = { "new":"جديد", confirmed:"مؤكد", done:"تم", cancelled:"ملغي" };
+var ROWS = [], FILTER = "active";
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function getSes(){ try { return JSON.parse(localStorage.getItem(SES_KEY)||"null"); } catch(e){ return null; } }
+function setSes(x){ if(x) localStorage.setItem(SES_KEY, JSON.stringify(x)); else localStorage.removeItem(SES_KEY); }
+async function authCall(grant, body){
+  var r = await fetch(SB_URL+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var j = await r.json();
+  if(!r.ok||!j.access_token) throw new Error(j.error_description||j.msg||"login failed");
+  setSes({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||(getSes()||{}).email||""});
+  return getSes();
+}
+async function token(){
+  var s=getSes(); if(!s) return null;
+  if(Date.now()>s.exp-60000){
+    try{ s=await authCall("refresh_token",{refresh_token:s.refresh_token}); }
+    catch(e){ if(/invalid|expired|not found/i.test(String(e.message))){ setSes(null); render(); } return null; }
+  }
+  return s.access_token;
+}
+async function sb(method,path,body){
+  var t=await token(); if(!t) throw new Error("no session");
+  var r=await fetch(SB_URL+"/rest/v1/"+path,{method:method,headers:{apikey:SB_KEY,Authorization:"Bearer "+t,"Content-Type":"application/json",Prefer:"return=minimal"},body:body==null?undefined:JSON.stringify(body)});
+  if(!r.ok) throw new Error(r.status);
+  var txt=await r.text(); return txt?JSON.parse(txt):null;
+}
+async function sbGet(path){
+  var t=await token(); if(!t) throw new Error("no session");
+  var r=await fetch(SB_URL+"/rest/v1/"+path,{headers:{apikey:SB_KEY,Authorization:"Bearer "+t}});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function doLogin(){
+  var e=$("em").value.trim(), p=$("pw").value;
+  if(!e||!p){ $("lmsg").textContent="اكتب الإيميل والباسورد"; return; }
+  $("lmsg").textContent="جاري الدخول...";
+  try{ await authCall("password",{email:e,password:p}); render(); }
+  catch(err){ $("lmsg").textContent="الدخول فشل: الإيميل أو الباسورد غلط"; }
+}
+function logout(){ setSes(null); render(); }
+function waNum(p){
+  var d=String(p||"").replace(/\D/g,"");
+  if(d.indexOf("00")===0) d=d.slice(2);
+  if(d.charAt(0)==="0") d="20"+d.slice(1);
+  return d;
+}
+function setFilter(f){ FILTER=f; draw(); }
+function draw(){
+  var tabs=[["active","المفتوحة"],["new","جديد"],["confirmed","مؤكد"],["done","تم"],["cancelled","ملغي"],["all","الكل"]];
+  $("tabs").innerHTML=tabs.map(function(t){
+    var n=ROWS.filter(function(r){return t[0]==="all"||(t[0]==="active"?(r.status==="new"||r.status==="confirmed"):r.status===t[0]);}).length;
+    return '<button class="btn ghost small'+(FILTER===t[0]?' on':'')+'" onclick="setFilter(\''+t[0]+'\')">'+t[1]+' ('+n+')</button>';
+  }).join("");
+  var rows=ROWS.filter(function(r){return FILTER==="all"||(FILTER==="active"?(r.status==="new"||r.status==="confirmed"):r.status===FILTER);});
+  if(!rows.length){ $("list").innerHTML='<div class="card hint">مفيش حجوزات هنا.</div>'; return; }
+  $("list").innerHTML=rows.map(function(r){
+    var when=[r.preferred_date,r.time_window].filter(Boolean).join(" — ")||"—";
+    var created=r.created_at?new Date(r.created_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"";
+    var wa="https://wa.me/"+waNum(r.phone)+"?text="+encodeURIComponent("أهلاً "+r.name+"، معاك AutoTrust بخصوص طلب حجز كشف عربيتك ("+r.car+").");
+    var acts=["new","confirmed","done","cancelled"].filter(function(s){return s!==r.status;}).map(function(s){
+      return '<button class="btn ghost small" onclick="setStatus(\''+esc(r.id)+'\',\''+s+'\')">'+STATUS[s]+'</button>';}).join("");
+    return '<div class="card bk"><h4>'+esc(r.name)+' <span class="st '+esc(r.status)+'">'+esc(STATUS[r.status]||r.status)+'</span></h4>'
+      +'<div class="row"><b>الموبايل:</b> <a href="tel:'+esc(r.phone)+'" dir="ltr">'+esc(r.phone)+'</a></div>'
+      +'<div class="row"><b>العربية:</b> '+esc(r.car)+'</div>'
+      +'<div class="row"><b>الميعاد المطلوب:</b> '+esc(when)+'</div>'
+      +(r.note?'<div class="row"><b>ملاحظات:</b> '+esc(r.note)+'</div>':'')
+      +'<div class="hint">وصل: '+esc(created)+'</div>'
+      +'<div class="acts"><a class="btn wa small" href="'+esc(wa)+'" target="_blank" rel="noopener">واتساب</a> <a class="btn small" href="tel:'+esc(r.phone)+'">اتصال</a> '+acts+'</div></div>';
+  }).join("");
+}
+async function setStatus(id,s){
+  try{ await sb("PATCH","bookings?id=eq."+encodeURIComponent(id),{status:s}); var r=ROWS.find(function(x){return x.id===id;}); if(r) r.status=s; draw(); }
+  catch(e){ $("msg").textContent="فشل التعديل ("+e.message+")"; }
+}
+async function load(){
+  $("msg").textContent="جاري التحميل...";
+  try{ ROWS=await sbGet("bookings?select=*&order=created_at.desc&limit=500"); $("msg").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG"); draw(); }
+  catch(e){ $("msg").textContent=(/401|403|no session/.test(e.message))?"مفيش صلاحية: تأكد إن الإيميل ده مضاف لقائمة الموظفين (staff)":"تعذر التحميل ("+e.message+")"; }
+}
+function render(){
+  var s=getSes();
+  $("loginBox").classList.toggle("hidden",!!s); $("listBox").classList.toggle("hidden",!s);
+  if(s){ $("who").textContent=s.email||""; load(); }
+}
+render();
+</script>
+</body>
+</html>
