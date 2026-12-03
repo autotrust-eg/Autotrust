@@ -27,7 +27,8 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { font-family: inherit; font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 10px; border: 1.5px solid #c9c9c9; background: #fff; color: #2b2b2b; cursor: pointer; }
   .chip.on { background: #f7b500; border-color: #f7b500; }
-  .note { background: #fff8e1; border: 1px solid #f7b500; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; margin-top: 10px; }
+  .note { background: #f7f3e3; border: 1px solid #e6d9a6; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; font-weight: 600; color: #4a4a4a; margin-top: 10px; line-height: 1.7; }
+  .note::before { content: "ℹ️ "; }
   .result { background: #3d3d3d; color: #fff; border-radius: 12px; padding: 14px; text-align: center; margin-top: 12px; }
   .result .lbl { font-size: 13px; color: #ddd; }
   .result .amt { font-size: 38px; font-weight: 800; color: #f7b500; line-height: 1.2; }
@@ -39,6 +40,27 @@
   .actionbar { position: fixed; bottom: 0; right: 0; left: 0; z-index: 50; background: #fff; border-top: 1px solid #ddd; padding: 10px 12px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .wa { display: block; text-align: center; text-decoration: none; font-size: 17px; font-weight: 800; padding: 14px; border-radius: 10px; background: #25d366; color: #fff; max-width: 736px; margin: 0 auto; }
   .foot { text-align: center; font-size: 12px; color: #888; padding: 4px 12px 14px; line-height: 1.8; }
+  .btn { display: block; width: 100%; font-family: inherit; border: 0; border-radius: 10px; padding: 14px; font-size: 17px; font-weight: 800; background: #f7b500; color: #2b2b2b; cursor: pointer; }
+  .btn:disabled { opacity: .6; }
+  .btn.go { margin-top: 12px; }
+  select, textarea { font-family: inherit; font-size: 16px; padding: 10px; border: 1.5px solid #c9c9c9; border-radius: 10px; background: #fff; width: 100%; color: #2b2b2b; }
+  textarea { min-height: 80px; resize: vertical; }
+  .err { background: #fdecea; border: 1px solid #d32f2f; color: #8a1c1c; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .okcard { text-align: center; }
+  .okcard .big { font-size: 42px; }
+  .okcard h2 { margin: 6px 0; font-size: 20px; }
+  .okcard p { margin: 6px 0; line-height: 1.8; font-size: 15px; }
+  .wa2 { display: block; text-align: center; text-decoration: none; font-size: 17px; font-weight: 800; padding: 14px; border-radius: 10px; background: #25d366; color: #fff; margin-top: 10px; }
+  .hp { position: absolute; top: 0; right: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+  .qline { background: #fff8e1; border: 1px solid #f7b500; border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .combo { position: relative; }
+  .combo input { padding-left: 34px; }
+  .combo::after { content: "▾"; position: absolute; left: 12px; bottom: 12px; color: #888; pointer-events: none; }
+  .dd { position: absolute; z-index: 40; top: 100%; right: 0; left: 0; margin-top: 4px; max-height: 260px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 1.5px solid #c9c9c9; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .dd .gl { position: sticky; top: 0; background: #f2f2f2; font-size: 12px; font-weight: 800; color: #666; padding: 6px 12px; }
+  .dd .opt { display: block; width: 100%; text-align: right; font-family: inherit; font-size: 16px; font-weight: 700; padding: 11px 12px; border: 0; border-top: 1px solid #eee; background: #fff; color: #2b2b2b; cursor: pointer; }
+  .dd .opt.on { background: #f7b500; }
+  .dd .opt:active { background: #ffe9a6; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -50,16 +72,18 @@
 </div>
 <div class="hero">
   <h1>اعرف سعر كشف عربيتك</h1>
-  <p>اختار الماركة وسنة الصنع وهيظهرلك سعر الكشف فورًا. الكشف بياخد حوالي ساعة، والحجز بيتم على واتساب.</p>
+  <p>اختار الماركة وسنة الصنع وهيظهرلك سعر الكشف فورًا. الكشف بياخد حوالي ساعة، وتقدر تحجز من نفس الصفحة أو على واتساب.</p>
 </div>
 
 <div class="wrap">
   <div class="card">
     <h3>عربيتك</h3>
-    <div class="field"><label>دوّر على الماركة</label><input id="search" type="text" placeholder="اكتب اسم الماركة..."></div>
-    <div id="groups"></div>
-    <div class="note hidden" id="noMatch">مفيش ماركة بالاسم ده — ابعتلنا على واتساب وهنرد عليك بالسعر.</div>
-    <div class="note" id="missing">ماركتك مش موجودة؟ ابعتلنا على واتساب وهنرد عليك بالسعر.</div>
+    <div class="field combo"><label for="search">الماركة</label>
+      <input id="search" type="text" placeholder="اختار الماركة أو اكتب اسمها..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="groups">
+      <div id="groups" class="dd hidden" role="listbox"></div>
+    </div>
+    <div class="note hidden" id="noMatch">مفيش ماركة بالاسم ده في القايمة — ابعتلنا على واتساب وهنرد عليك بالسعر.</div>
+    <div class="note" id="missing">ماركتك مش موجودة في القايمة؟ ابعتلنا على واتساب وهنرد عليك بالسعر.</div>
     <div class="grid2" style="margin-top:10px">
       <div class="field"><label>سنة الصنع</label><input id="year" type="text" inputmode="numeric" maxlength="4" placeholder="مثال: 2018"></div>
       <div class="field"><label>الموديل (اختياري)</label><input id="model" type="text" placeholder="مثال: صني"></div>
@@ -73,10 +97,44 @@
 
   <div class="facts">
     <div class="f"><div class="t">مدة الكشف</div><div class="v">حوالي ساعة</div></div>
-    <div class="f"><div class="t">طريقة الحجز</div><div class="v">رسالة واتساب</div></div>
+    <div class="f"><div class="t">طريقة الحجز</div><div class="v">من الصفحة أو واتساب</div></div>
   </div>
 
-  <div class="foot">الأسعار محدّثة ديسمبر ٢٠٢٦ — الصفحة دي لحساب السعر بس، والحجز بيتم على واتساب.</div>
+
+  <button class="btn go" id="goBook" type="button">احجز كشفك دلوقتي</button>
+
+  <form class="card" id="bkForm" autocomplete="on" novalidate style="margin-top:12px">
+    <h3>احجز كشف عربيتك</h3>
+    <div class="qline hidden" id="bkQuote"></div>
+    <div class="err hidden" id="bkErr"></div>
+    <div class="field"><label for="bkName">الاسم</label><input id="bkName" type="text" autocomplete="name" maxlength="80" placeholder="اسمك"></div>
+    <div class="field"><label for="bkPhone">رقم الموبايل</label><input id="bkPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثال: 01012345678" dir="ltr" style="text-align:right"></div>
+    <div class="grid2">
+      <div class="field"><label for="bkCar">الماركة والموديل</label><input id="bkCar" type="text" maxlength="80" placeholder="مثال: هيونداي النترا"></div>
+      <div class="field"><label for="bkYear">سنة الصنع</label><input id="bkYear" type="text" inputmode="numeric" maxlength="4" placeholder="مثال: 2018"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="bkDate">اليوم المناسب</label><input id="bkDate" type="date"></div>
+      <div class="field"><label for="bkWin">الفترة</label>
+        <select id="bkWin"><option value="">اختار الفترة</option><option>صباحًا</option><option>ظهرًا</option><option>عصرًا</option><option>مساءً</option><option>مفيش فرق</option></select>
+      </div>
+    </div>
+    <div class="field"><label for="bkNote">ملاحظات (اختياري)</label><textarea id="bkNote" maxlength="400" placeholder="أي حاجة تحب نعرفها عن العربية أو الميعاد"></textarea></div>
+    <div class="hp" aria-hidden="true"><label>لا تملأ هذا الحقل<input id="bkWeb" type="text" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn" id="bkGo" type="submit">ابعت طلب الحجز</button>
+    <div class="hint" style="margin-top:8px;text-align:center">الطلب مش حجز مؤكد لحد ما نتواصل معاك.</div>
+  </form>
+
+  <div class="card okcard hidden" id="bkDone">
+    <div class="big">✅</div>
+    <h2>وصلنا طلبك</h2>
+    <p id="bkDoneTxt"></p>
+    <p>هنتواصل معاك على الرقم اللي كتبته لتأكيد الميعاد. لو محتاج حاجة قبل كده كلمنا على واتساب:</p>
+    <p dir="ltr" style="font-weight:800;font-size:18px">01200111982</p>
+    <a class="wa2" id="bkWa" href="#" target="_blank" rel="noopener">كلمنا على واتساب</a>
+  </div>
+
+  <div class="foot">الأسعار محدّثة ديسمبر ٢٠٢٦ — احسب السعر واحجز من نفس الصفحة.</div>
 </div>
 
 <div class="actionbar">
@@ -141,31 +199,39 @@ function calcFee(base, year) {
   return { fee: fee, pct: pct };
 }
 
+function closeDD() { groupsEl.classList.add("hidden"); document.getElementById("search").setAttribute("aria-expanded", "false"); }
 function renderGroups() {
-  var term = document.getElementById("search").value.trim();
+  var inp = document.getElementById("search");
+  var term = inp.value.trim();
+  if (selected && term === selected) term = "";   // just picked: show the full list if reopened
   var h = "", any = false;
   GROUPS.forEach(function (g) {
     var items = g.brands.filter(function (b) { return !term || b[0].indexOf(term) !== -1; });
     if (!items.length) return;
     any = true;
-    h += '<div class="grouplbl">' + g.label + '</div><div class="chips">';
+    h += '<div class="gl">' + g.label + '</div>';
     items.forEach(function (b) {
-      h += '<button type="button" class="chip' + (selected === b[0] ? " on" : "") + '" data-brand="' + b[0] + '">' + b[0] + '</button>';
+      h += '<button type="button" class="opt' + (selected === b[0] ? " on" : "") + '" role="option" data-brand="' + b[0] + '">' + b[0] + '</button>';
     });
-    h += '</div>';
   });
   groupsEl.innerHTML = h;
   document.getElementById("noMatch").classList.toggle("hidden", any || !term);
   document.getElementById("missing").classList.toggle("hidden", !!term && !any);
-  var chips = groupsEl.querySelectorAll(".chip");
-  chips.forEach(function (c) {
-    c.addEventListener("click", function () {
-      selected = c.getAttribute("data-brand");
-      renderGroups();
-      refresh();
-    });
-  });
+  groupsEl.classList.toggle("hidden", !any || document.activeElement !== inp);
+  inp.setAttribute("aria-expanded", String(any && document.activeElement === inp));
 }
+groupsEl.addEventListener("mousedown", function (e) { e.preventDefault(); });   // keep focus while tapping an option
+groupsEl.addEventListener("click", function (e) {
+  var t = e.target.closest ? e.target.closest(".opt") : null;
+  if (!t) return;
+  selected = t.getAttribute("data-brand");
+  document.getElementById("search").value = selected;
+  closeDD();
+  document.getElementById("search").blur();
+  document.getElementById("noMatch").classList.add("hidden");
+  document.getElementById("missing").classList.remove("hidden");
+  refresh();
+});
 
 function refresh() {
   var brand = findBrand(selected);
@@ -187,11 +253,96 @@ function refresh() {
   document.getElementById("waBtn").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
 }
 
-document.getElementById("search").addEventListener("input", renderGroups);
+(function () {
+  var inp = document.getElementById("search");
+  inp.addEventListener("input", function () {
+    if (selected && inp.value.trim() !== selected) { selected = ""; refresh(); }   // typing again = choosing a new brand
+    renderGroups();
+  });
+  inp.addEventListener("focus", function () { inp.select && inp.select(); renderGroups(); });
+  inp.addEventListener("blur", function () { setTimeout(closeDD, 120); });
+  document.addEventListener("click", function (e) { if (!e.target.closest || !e.target.closest(".combo")) closeDD(); });
+})();
 document.getElementById("year").addEventListener("input", refresh);
 document.getElementById("model").addEventListener("input", refresh);
 renderGroups();
 refresh();
+</script>
+<script>
+(function(){
+var SB_URL = "https://yejjbynenitzylyuuabr.supabase.co";
+var SB_KEY = "sb_publishable_74BqCIszJvEqGiBN7Vjgnw_x7KwAFqT"; // public key: can only INSERT into bookings
+var BK_WA = "201200111982";
+var LAST_KEY = "autotrust_last_booking";
+var touched = {car:false, year:false};
+function g(id){ return document.getElementById(id); }
+function en(s){ return String(s||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-0x660;}).replace(/[\u06F0-\u06F9]/g,function(d){return d.charCodeAt(0)-0x6F0;}); }
+function clean(s){ return String(s||"").replace(/\s+/g," ").trim(); }
+function showErr(m){ var e=g("bkErr"); e.textContent=m; e.classList.remove("hidden"); e.scrollIntoView({behavior:"smooth",block:"center"}); }
+var d=new Date(), mm=("0"+(d.getMonth()+1)).slice(-2), dd=("0"+d.getDate()).slice(-2);
+g("bkDate").min=d.getFullYear()+"-"+mm+"-"+dd;
+g("bkCar").addEventListener("input",function(){touched.car=true;});
+g("bkYear").addEventListener("input",function(){touched.year=true;});
+function quoteText(){
+  var res=g("result");
+  if(res && !res.classList.contains("hidden")){ return "سعر الكشف المعروض: "+g("amt").textContent; }
+  return "";
+}
+function syncBk(){
+  try{
+    var b=findBrand(selected), model=g("model").value.trim(), yr=g("year").value.trim();
+    if(!touched.car){ g("bkCar").value=(b?b.n:"")+(model?" "+model:""); }
+    if(!touched.year){ g("bkYear").value=yr; }
+  }catch(e){}
+  var q=quoteText(), box=g("bkQuote");
+  box.textContent=q; box.classList.toggle("hidden",!q);
+}
+var _refresh=refresh;
+refresh=function(){ _refresh(); syncBk(); };
+g("model").addEventListener("input",syncBk);
+g("year").addEventListener("input",syncBk);
+syncBk();
+g("goBook").addEventListener("click",function(){ g("bkForm").scrollIntoView({behavior:"smooth",block:"start"}); });
+
+g("bkForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  g("bkErr").classList.add("hidden");
+  if(g("bkWeb").value) return;
+  var name=clean(g("bkName").value);
+  var phone=en(g("bkPhone").value).replace(/[\s\-().]/g,"");
+  var car=clean(g("bkCar").value);
+  var year=en(g("bkYear").value).replace(/\D/g,"");
+  var date=g("bkDate").value, win=g("bkWin").value;
+  var note=String(g("bkNote").value||"").trim();
+  if(name.length<2) return showErr("اكتب اسمك");
+  if(!/^\+?\d{10,13}$/.test(phone)) return showErr("اكتب رقم موبايل صحيح (مثال: 01012345678)");
+  if(car.length<2) return showErr("اكتب الماركة والموديل");
+  if(year && (year.length!==4 || +year<1950 || +year>2027)) return showErr("سنة الصنع مش مظبوطة");
+  var last=0; try{ last=+localStorage.getItem(LAST_KEY)||0; }catch(e){}
+  if(Date.now()-last<60000) return showErr("استنى دقيقة قبل ما تبعت طلب تاني");
+  var carFull=car+(year?" "+year:"");
+  var q=quoteText();
+  var fullNote=[note,q].filter(Boolean).join(" | ");
+  var row={name:name,phone:phone,car:carFull,preferred_date:date||null,time_window:win||null,note:fullNote?fullNote.slice(0,500):null,status:"new"};
+  var btn=g("bkGo"); btn.disabled=true; btn.textContent="جاري الإرسال...";
+  try{
+    var r=await fetch(SB_URL+"/rest/v1/bookings",{method:"POST",
+      headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify(row)});
+    if(!r.ok) throw new Error(r.status);
+    try{ localStorage.setItem(LAST_KEY,String(Date.now())); }catch(e){}
+    var when=[date,win].filter(Boolean).join(" — ");
+    g("bkDoneTxt").textContent="الاسم: "+name+" | العربية: "+carFull+(when?" | الميعاد المطلوب: "+when:"");
+    var msg="أهلاً AutoTrust، أنا "+name+". بعت طلب حجز كشف لعربية "+carFull+(when?" ("+when+")":"")+".";
+    g("bkWa").href="https://wa.me/"+BK_WA+"?text="+encodeURIComponent(msg);
+    g("bkForm").classList.add("hidden"); g("goBook").classList.add("hidden"); g("bkDone").classList.remove("hidden");
+    g("bkDone").scrollIntoView({behavior:"smooth",block:"center"});
+  }catch(e){
+    btn.disabled=false; btn.textContent="ابعت طلب الحجز";
+    showErr("حصلت مشكلة في الإرسال. جرّب تاني، أو كلمنا على واتساب 01200111982");
+  }
+});
+})();
 </script>
 </body>
 </html>
