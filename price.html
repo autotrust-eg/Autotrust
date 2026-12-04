@@ -189,7 +189,7 @@ function findBrand(name) {
       if (GROUPS[g].brands[i][0] === name) return { n: name, p: GROUPS[g].brands[i][1] };
   return null;
 }
-function calcFee(base, year) {
+function calcfeeOld(base, year) {
   var pct = 0;
   var bands = BANDS.slice().sort(function (a, b) { return a.upTo - b.upTo; });
   for (var i = 0; i < bands.length; i++) { pct = bands[i].pct; if (year <= bands[i].upTo) break; }
@@ -198,7 +198,18 @@ function calcFee(base, year) {
   fee = Math.max(MIN_FEE, Math.min(MAX_FEE, fee));
   return { fee: fee, pct: pct };
 }
-
+function calcFee(base, year) {
+  var LUX = {"رينج روفر / لاند روفر":10000,"بورش":10000,"مازيراتي":9000,"جاغوار":9000,"مرسيدس":8000,"بي إم دبليو":8000,"أودي":7000,"لكزس":7000,"كاديلاك":7000,"تسلا":6000,"جنيسيس":6000,"جيب":5000,"فولفو":5000};
+  var pct = 0;
+  var bands = BANDS.slice().sort(function (a, b) { return a.upTo - b.upTo; });
+  for (var i = 0; i < bands.length; i++) { pct = bands[i].pct; if (year <= bands[i].upTo) break; }
+  if (year >= 2025) pct = 60;
+  var raw = base * (1 + pct / 100);
+  var fee = Math.round(raw / ROUND) * ROUND;
+  fee = Math.max(MIN_FEE, Math.min(MAX_FEE, fee));
+  if (year >= 2025 && LUX[selected]) fee = LUX[selected];
+  return { fee: fee, pct: pct };
+}
 function closeDD() { groupsEl.classList.add("hidden"); document.getElementById("search").setAttribute("aria-expanded", "false"); }
 function renderGroups() {
   var inp = document.getElementById("search");
