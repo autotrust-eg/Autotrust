@@ -43,7 +43,6 @@
   .foot { text-align: center; font-size: 12px; color: #888; padding: 4px 12px 14px; line-height: 1.8; }
   .btn { display: block; width: 100%; font-family: inherit; border: 0; border-radius: 10px; padding: 14px; font-size: 17px; font-weight: 800; background: #f7b500; color: #2b2b2b; cursor: pointer; }
   .btn:disabled { opacity: .6; }
-  .btn.go { margin-top: 12px; }
   select, textarea { font-family: inherit; font-size: 16px; padding: 10px; border: 1.5px solid #c9c9c9; border-radius: 10px; background: #fff; width: 100%; color: #2b2b2b; }
   textarea { min-height: 80px; resize: vertical; }
   .err { background: #fdecea; border: 1px solid #d32f2f; color: #8a1c1c; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
@@ -134,8 +133,6 @@
       </div>
     </div>
 
-    <button class="btn go" id="goBook" type="button">احجز كشفك دلوقتي</button>
-
     <div class="card" style="margin-top:12px">
       <h3>احجز كشف عربيتك</h3>
       <div class="qline hidden" id="bkQuote"></div>
@@ -167,7 +164,6 @@
           <label for="bkPay">الرقم اللي حوّلت منه أو رقم عملية إنستاباي</label>
           <input id="bkPay" type="text" maxlength="60" dir="ltr" style="text-align:right" placeholder="مثال: 01012345678">
         </div>
-        <div class="payhint">لو لسه محوّلتش، ابعت الحجز عادي وابعت الرقم بعدين على واتساب.</div>
       </div>
       <button class="btn" id="bkGo" type="submit">ابعت طلب الحجز</button>
       <div class="hint" style="margin-top:8px;text-align:center">الطلب مش حجز مؤكد لحد ما نتأكد من التحويل.</div>
@@ -433,7 +429,6 @@ refresh=function(){ _refresh(); syncBk(); };
 g("model").addEventListener("input",syncBk);
 g("year").addEventListener("input",syncBk);
 syncBk();
-g("goBook").addEventListener("click",function(){ g("bkForm").scrollIntoView({behavior:"smooth",block:"start"}); });
 
 g("vcCopy").addEventListener("click",function(){
   var btn=this, txt=g("vcNum").textContent.replace(/\s/g,"");
@@ -476,7 +471,7 @@ g("bkForm").addEventListener("submit", async function(ev){
     g("bkDoneTxt").textContent="الاسم: "+name+" | العربية: "+carFull+(when?" | الميعاد المطلوب: "+when:"");
     var msg="أهلاً AutoTrust، أنا "+name+". بعت طلب حجز كشف لعربية "+carFull+(when?" ("+when+")":"")+".";
     g("bkWa").href="https://wa.me/"+BK_WA+"?text="+encodeURIComponent(msg);
-    g("bkForm").classList.add("hidden"); g("goBook").classList.add("hidden"); g("bkDone").classList.remove("hidden");
+    g("bkForm").classList.add("hidden"); g("bkDone").classList.remove("hidden");
     g("bkDone").scrollIntoView({behavior:"smooth",block:"center"});
   }catch(e){
     btn.disabled=false; btn.textContent="ابعت طلب الحجز";
