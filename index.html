@@ -19,18 +19,20 @@
     display: flex; align-items: center; gap: 8px;
     padding: 10px 12px;
   }
-  .appbar .logo { font-size: 20px; font-weight: 800; }
+  .appbar .logo { font-size: 18px; font-weight: 800; white-space: nowrap; }
   .appbar .logo b { color: #f7b500; }
+  .appbar .branch-tag { font-size: 11px; font-weight: 800; color: #6b5300; background: #fdf0cc; border: 1px solid #f7b500; border-radius: 999px; padding: 2px 8px; margin-inline-start: 6px; white-space: nowrap; }
   .appbar .spacer { flex: 1; }
   .btn {
     font-family: inherit; border: 0; border-radius: 10px;
-    padding: 10px 16px; font-size: 15px; font-weight: 700;
+    padding: 10px 16px; font-size: 15px; font-weight: 700; white-space: nowrap;
     background: #f7b500; color: #2b2b2b; cursor: pointer;
   }
   .btn.ghost { background: #fff; color: #2b2b2b; border: 1.5px solid #c9c9c9; }
   .btn.dark { background: #3d3d3d; color: #fff; }
   .btn.danger { background: #d32f2f; color: #fff; }
   .btn.small { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+  .appbar .btn.small { padding: 7px 9px; font-size: 12px; }
   .wrap { max-width: 760px; margin: 0 auto; padding: 12px 12px 90px; }
   .card {
     background: #fff; border-radius: 12px; padding: 14px;
@@ -67,6 +69,10 @@
   select.status.s-ok { border-color: #2e9e4f; color: #1e7a38; background: #eaf6ee; }
   select.status.s-fair { border-color: #e0a200; color: #8a6100; background: #fdf6e0; }
   select.status.s-bad { border-color: #d32f2f; color: #a32020; background: #fbeaea; }
+  select.status.pct { border-color: #c9c9c9; color: #2b2b2b; background: #fff; }
+  select.status.ok { border-color: #2e9e4f; color: #1e7a38; background: #eaf6ee; }
+  select.status.fair { border-color: #e0a200; color: #8a6100; background: #fdf6e0; }
+  select.status.bad { border-color: #d32f2f; color: #a32020; background: #fbeaea; }
   .check-item .clabel { font-weight: 700; font-size: 14px; }
   .check-item input[type=text] {
     font-size: 14px; padding: 8px; border: 1.5px solid #ddd; border-radius: 8px; width: 100%;
@@ -246,7 +252,7 @@
 <div class="appbar">
   <div class="logo">أوتو<b>تراست</b></div>
   <div class="spacer"></div>
-  <button class="btn ghost small no-print" id="btnList" onclick="showList()">التقارير المحفوظة</button>
+  <button class="btn ghost small no-print" id="btnList" onclick="showList()">المحفوظة</button>
   <button class="btn small no-print" id="btnNew" onclick="newReport()">+ تقرير جديد</button>
 </div>
 
@@ -256,6 +262,8 @@
   <div id="repList"></div>
 </div>
 
+<datalist id="brandList"></datalist>
+<datalist id="modelList"></datalist>
 <!-- ======== FORM VIEW ======== -->
 <div id="formView" class="wrap" style="display:none">
 
@@ -265,19 +273,22 @@
       <div class="field"><label>رقم التقرير</label><input type="text" id="f_number"></div>
       <div class="field"><label>التاريخ</label><input type="date" id="f_date"></div>
     </div>
-    <div class="field"><label>الفرع</label><input type="text" id="f_branch" value="الفرع الرئيسي"></div>
+    <div class="field"><label>الفرع</label><select id="f_branch"><option value="مدينة نصر" selected>مدينة نصر</option></select></div>
   </div>
 
   <div class="card">
     <h3>٢. بيانات السيارة والعميل</h3>
     <div class="grid2">
-      <div class="field"><label>الماركة والموديل</label><input type="text" id="f_model" placeholder="مثال: هيونداي النترا AD"></div>
-      <div class="field"><label>سنة الصنع</label><input type="text" inputmode="numeric" id="f_year"></div>
+      <div class="field"><label>الماركة</label><input type="text" id="f_brand" list="brandList" placeholder="اختار أو اكتب الماركة" autocomplete="off"></div>
+      <div class="field"><label>الموديل</label><input type="text" id="f_modelonly" list="modelList" placeholder="اختار الموديل" autocomplete="off"></div>
+      <div class="field"><label>سنة الصنع</label><select id="f_year"><option value="">اختار السنة</option></select></div>
+      <input type="hidden" id="f_model">
       <div class="field"><label>عداد المسافة (كم)</label><input type="text" inputmode="numeric" id="f_km"></div>
-      <div class="field"><label>نوع الوقود / ناقل الحركة</label><input type="text" id="f_fuel" placeholder="بنزين / أوتوماتيك"></div>
+      <div class="field"><label>نوع الوقود</label><select id="f_fuel"><option value="">اختار</option><option>بنزين</option><option>ديزل</option><option>هايبرد</option><option>كهرباء</option></select></div>
+      <div class="field"><label>ناقل الحركة</label><select id="f_gear"><option value="">اختار</option><option>أوتوماتيك</option><option>مانيوال</option></select></div>
       <div class="field"><label>رقم اللوحة</label><input type="text" id="f_plate"></div>
       <div class="field"><label>رقم الشاسيه (VIN)</label><input type="text" id="f_vin" dir="ltr"></div>
-      <div class="field"><label>اللون</label><input type="text" id="f_color"></div>
+      <div class="field"><label>اللون</label><select id="f_color"><option value="">اختار اللون</option><option>أبيض</option><option>أبيض لؤلؤي</option><option>أسود</option><option>أسود مطفي</option><option>فضي</option><option>رمادي</option><option>رمادي غامق</option><option>جرافيت</option><option>بيج</option><option>شامبانيا</option><option>أحمر</option><option>نبيتي</option><option>أحمر غامق</option><option>أزرق</option><option>كحلي</option><option>أزرق فاتح</option><option>أزرق سماوي</option><option>تركواز</option><option>أخضر</option><option>أخضر غامق</option><option>أخضر زيتي</option><option>بني</option><option>ذهبي</option><option>نحاسي</option><option>برتقالي</option><option>أصفر</option><option>بنفسجي</option><option>موف</option><option>روز</option><option>وردي</option></select></div>
       <div class="field"><label>اسم العميل</label><input type="text" id="f_customer"></div>
     </div>
   </div>
@@ -291,25 +302,7 @@
   <div id="checkCards"></div>
 
   <div class="card">
-    <h3>صور الفحص (اختياري)</h3>
-    <div class="photou" id="photoPreview"></div>
-    <div style="margin-top:8px">
-      <label class="btn ghost small" style="display:inline-block">+ إضافة صور
-        <input type="file" id="f_photos" accept="image/*" multiple class="hidden">
-      </label>
-      <span class="hint"> حتى ٦ صور، بتظهر في التقرير.</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>التقييم العام والتوصية</h3>
-    <div class="field">
-      <label>التقييم العام من ١٠٠</label>
-      <div class="scoreinput">
-        <input type="text" inputmode="numeric" id="f_score" maxlength="3">
-        <span class="lbl" id="scoreLabel"></span>
-      </div>
-    </div>
+    <h3>التوصية</h3>
     <div class="field"><label>توصية الفني / ملاحظات</label><textarea id="f_reco" placeholder="اكتب ملخص حالة العربية ونصيحتك للعميل..."></textarea></div>
     <div class="field"><label>اسم الفني المفتش</label><input type="text" id="f_inspector"></div>
   </div>
@@ -340,7 +333,47 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script>var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
+<script>
+/* ===== picklists: brands, models, years ===== */
+var MODELS = {"ديوو":[["لانوس",1600],["نوبيرا",1600],["ليجانزا",1600],["ماتيز",1600],["سيلو",1600]],"شيفروليه":[["لانوس",1600],["أوبترا",1600],["أوبترا كلاسيك",1600],["أفيو",1600],["كروز",1750],["كابيتيفا",1850],["تراكس",1750],["جرووف",1600],["ماليبو",1900],["N300",1600],["إمبالا",1900],["تاهو",2000],["سوبربان",2000]],"نيسان":[["صني N16",1600],["صني N17",1700],["صني",1850],["سنترا",2000],["ألتيما",2300],["قشقاي",2150],["إكس تريل",2300],["جوك",1950],["كيكس",1950],["باترول",2800],["نافارا",2300],["تيدا",1700],["ماكسيما",2400],["مورانو",2500]],"هيونداي":[["إلنترا HD",1850],["إلنترا MD",1950],["إلنترا AD",2000],["إلنترا CN7",2150],["أكسنت RB",1700],["أكسنت",1850],["فيرنا",1600],["توسان",2400],["سانتا في",2500],["كريتا",2150],["i10",1700],["i20",1850],["i30",1950],["H1",2400],["ستاريا",2500],["بايون",1950],["كونا",2150],["ix35",2150],["جيتز",1650],["ماتريكس",1650]],"كيا":[["سيراتو",2000],["سيراتو كوبيه",2000],["ريو",1850],["بيكانتو",1700],["سبورتاج",2300],["سورينتو",2500],["كارينز",2150],["K5",2300],["سيلتوس",2000],["سونيت",1850],["كارنيفال",2700],["بيجاس",1850],["أوبتيما",2200],["شوما",1700],["سيفيا",1600],["سول",1950]],"فيات":[["128",1600],["127",1600],["تمبرا",1600],["تيبو",1800],["بونتو",1650],["جراند بونتو",1700],["لينيا",1750],["500",1850],["500X",1900],["دوبلو",1800],["باندا",1600],["بيك أب",1600]],"رينو":[["لوجان",1600],["سانديرو",1600],["ستيبواي",1600],["ميجان",1850],["فلوانس",1850],["داستر",2000],["كوليوس",2300],["كابتور",1950],["سيمبول",1600],["كانجو",1750],["كليو",1700],["سينيك",1900]],"سكودا":[["فابيا",2000],["رابيد",2150],["أوكتافيا",2450],["أوكتافيا A7",2450],["سوبيرب",2750],["كاروك",2600],["كودياك",2900],["سكالا",2300],["ييتي",2300]],"سوزوكي":[["ماروتي",1600],["ألتو",1600],["سويفت",1650],["ديزاير",1650],["فيتارا",1800],["سياز",1700],["إرتيجا",1750],["جيمني",1850]],"لادا":[["2107",1600],["جرانتا",1600],["فيستا",1600],["نيفا",1600],["سامارا",1600]],"أوبل":[["كورسا",2000],["أسترا",2100],["إنسيجنيا",2400],["موكا",2200],["جراندلاند",2300],["كروسلاند",2200],["فيكترا",2100],["زافيرا",2150]],"بيجو":[["206",1600],["207",1700],["301",1900],["307",1900],["308",2100],["408",2200],["508",2400],["2008",2300],["3008",2400],["5008",2600],["بارتنر",2400],["ريفتر",2500]],"سيتروين":[["C3",2000],["C4",2200],["C5",2400],["C-Elysée",2050],["بيرلينجو",2200],["C3 Aircross",2150]],"تويوتا":[["كورولا",2300],["كامري",2600],["ياريس",2000],["RAV4",2600],["فورتشنر",2700],["هايلكس",2600],["لاند كروزر",3000],["برادو",2800],["راش",2150],["رايز",2150],["C-HR",2500],["أفالون",2800],["كورولا كروس",2400],["هايلاندر",2800]],"ميتسوبيشي":[["لانسر",1850],["أتراج",1900],["باجيرو",2500],["إكليبس كروس",2200],["أوتلاندر",2300],["إكسباندر",2150],["L200",2100],["ميراج",1850],["كولت",1850]],"مازدا":[["2",2450],["3",2600],["6",2700],["CX-3",2600],["CX-5",2750],["CX-30",2650],["CX-9",3000]],"هوندا":[["سيفيك",2650],["سيتي",2450],["CR-V",2750],["أكورد",2750],["HR-V",2550]],"سيات":[["إيبيزا",2000],["ليون",2000],["أتيكا",2000],["أرونا",2000],["توليدو",2000]],"فورد":[["فييستا",1850],["فوكس",2000],["كوجا",2150],["إكسبلورر",2600],["إيدج",2400],["تيريتوري",2300],["ترانزيت",2300],["إيكوسبورت",2050],["F-150",2800]],"فولكس فاجن":[["بولو",2450],["جولف",2550],["جيتا",2550],["باسات",2650],["تيجوان",2750],["توريج",3000],["تي-روك",2650],["ترامونت",2900],["كادي",2600],["ترانسبورتر",2600],["بيتل",2450],["شيروكو",2550]],"داسيا":[["لوجان",1600],["سانديرو",1600],["داستر",1850],["سبرينج",1700]],"بروتون":[["ساجا",1600],["بيرسونا",1600],["إكسورا",1600],["إيرت",1600],["جين-2",1600]],"سانج يونج":[["تيفولي",2000],["كوراندو",2000],["ريكستون",2000],["موسو",2000],["أكتيون",2000]],"سوبارو":[["إمبريزا",2600],["XV",2600],["فورستر",2600],["أوت باك",2600],["ليجاسي",2600]],"إيسوزو":[["D-Max",2000],["MU-X",2000],["TFR",2000],["بيك أب",2000]],"تاتا":[["إنديكا",1600],["زست",1600],["تياجو",1600],["نيكسون",1600],["سومو",1600]],"ماهيندرا":[["سكوربيو",1600],["XUV500",1600],["بوليرو",1600],["ثار",1600],["جيبو",1600]],"سمارت":[["فورتو",1600],["فورفور",1600],["رودستر",1600]],"ألفا روميو":[["جوليتا",3300],["جيوليا",4000],["ستيلفيو",4300],["ميتو",3300],["147",3300]],"كرايسلر":[["300C",3600],["سيبيرينج",3300],["200",3300],["PT كروزر",3300]],"دودج":[["تشارجر",3600],["تشالنجر",4000],["دورانجو",4300],["نيترو",3300],["كاليبر",3300]],"إم جي":[["MG3",1700],["MG5",1850],["MG6",2000],["MG ZS",1750],["MG ZX",1850],["MG HS",2000],["MG RX5",2000],["MG GT",1950],["MG4",2000],["MG One",2000],["MG Marvel R",2300],["MG 350",1700],["MG 750",1700],["MG7",2300]],"شيري":[["تيجو 3",1900],["تيجو 3X",1950],["تيجو 4",2050],["تيجو 5",2100],["تيجو 7",2150],["تيجو 8",2300],["تيجو 8 برو",2400],["أريزو 5",2000],["أريزو 8",2200]],"بي واي دي":[["F3",1600],["F6",1700],["S6",1750],["S7",1800],["G3",1650],["L3",1650],["دلفين",2000],["سيل",2100],["هان",2300],["تانج",2200],["أتو 3",1900],["سونج بلس",2150]],"جيلي":[["إمجراند",1800],["إمجراند 7",1850],["إمجراند X7",1900],["كولراي",2050],["أزكارا",2150],["أوكافانجو",2250],["جيومتري",1950],["EC7",1750],["GC6",1700]],"هافال":[["جوليون",2000],["H2",1900],["H6",2100],["H9",2300],["دارجو",2200]],"شانجان":[["ألسفين",1700],["CS35",1900],["CS55",2050],["CS75",2150],["إيدو",1900],["أوني-كي",2000],["ستار",1800]],"جاك":[["S2",1700],["S3",1750],["S5",1900],["S7",2000],["T6",2000],["T8",2100],["J4",1800],["A5",1900]],"جريت وول":[["وينجل 5",2000],["وينجل 7",2000],["بوير",2000],["ستيجمان",2000],["سايلور",2000]],"دونج فنج":[["H30",1600],["S30",1600],["ريتش",1600],["EC35",1600],["كابتن",1600],["T5",1600]],"فوتون":[["تونلاند",1600],["سوفانا",1600],["فيو",1600],["كونسول",1600],["تيريور",1600]],"جيتور":[["X50",1950],["X70",2050],["X70 بلس",2100],["X90",2200],["X95",2300],["داشينج",2150],["T2",2200]],"أومودا":[["أومودا 5",2000],["أومودا C5",2000],["أومودا 7",2000]],"جايكو":[["J6",2000],["J7",2000],["J8",2000]],"إكسيد":[["TX",2400],["TXL",2500],["TXL بلس",2550],["VX",2700],["LX",2800],["RX",2600]],"بيستون":[["T33",1600],["T77",1600],["T99",1600],["B70",1600],["X40",1600],["E01",1600]],"فاو":[["V2",1600],["V5",1600],["R7",1600],["T80",1600],["X40",1600],["B50",1600]],"كايي":[["X3",1600],["X7",1600],["E5",1600],["إكستريم",1600],["X3 برو",1600]],"زوتي":[["T600",1600],["T700",1600],["SR9",1600],["Z300",1600],["Z500",1600]],"بريليانس":[["V3",1600],["V5",1600],["H530",1600],["FSVS",1600],["H230",1600]],"فولفو":[["XC40",3300],["XC60",4000],["XC90",5000],["S60",3600],["S90",4000],["V60",3600],["V40",3300],["XC70",4000]],"ميني":[["كوبر",3300],["كونتريمان",3600],["كلوبمان",3450],["كابريو",3450]],"إنفينيتي":[["Q30",3300],["Q50",3600],["QX50",4000],["QX70",4300],["QX80",5000],["Q60",4000]],"مرسيدس":[["A180",3300],["A200",3300],["A250",3450],["B180",3300],["B200",3300],["C180",3300],["C200",3300],["C230",3300],["C250",3450],["C300",3600],["E200",4000],["E250",4000],["E300",4150],["E350",4300],["S320",5000],["S500",5000],["S580",5000],["CLA",3300],["CLS",5000],["GLA",3300],["GLB",3450],["GLC",4000],["GLE",5000],["GLS",5000],["ML",5000],["GLK",3300],["V-Class",4000],["Vito",3450],["Sprinter",4000]],"لكزس":[["ES",3300],["IS",3300],["LS",5000],["NX",3600],["RX",4000],["LX",5000],["UX",3300],["GX",4300],["GS",4000]],"أودي":[["A3",3300],["A4",3300],["A5",3600],["A6",4000],["A7",4300],["A8",5000],["Q2",3300],["Q3",3450],["Q5",4000],["Q7",5000],["Q8",5000],["TT",3600]],"بي إم دبليو":[["116i",3300],["118i",3300],["120i",3300],["218i",3300],["316i",3300],["318i",3300],["320i",3300],["325i",3450],["330i",3600],["420i",3600],["520i",4000],["523i",4000],["528i",4000],["530i",4150],["730Li",5000],["740Li",5000],["X1",3300],["X2",3450],["X3",4000],["X4",4150],["X5",5000],["X6",5000],["X7",5000],["iX",5000],["M3",5000],["M5",5000],["Z4",4000]],"جيب":[["رينيجيد",3300],["كومباس",3300],["شيروكي",3300],["جراند شيروكي",4000],["رانجلر",4300],["جلادييتور",4150],["باتريوت",3300],["ليبرتي",3450]],"جاغوار":[["XE",3300],["XF",4000],["XJ",5000],["E-Pace",3300],["F-Pace",4000],["I-Pace",4300],["F-Type",4300]],"بورش":[["911",5000],["كايين",5000],["ماكان",5000],["باناميرا",5000],["تايكان",5000],["718",5000],["كايين كوبيه",5000]],"رينج روفر / لاند روفر":[["رينج روفر",5000],["رينج روفر سبورت",5000],["فيلار",5000],["إيفوك",5000],["ديسكفري",5000],["ديسكفري سبورت",5000],["ديفندر",5000],["فريلاندر",5000]],"جنيسيس":[["G70",3600],["G80",4000],["G90",5000],["GV70",3600],["GV80",4300]],"كاديلاك":[["CT4",3300],["CT5",3600],["XT4",3600],["XT5",4000],["XT6",4300],["Escalade",5000],["ATS",3450],["SRX",4000]],"جي إم سي":[["سييرا",5000],["يوكن",5000],["أكاديا",3600],["تيرين",3300],["كانيون",3600]],"لينكولن":[["كورسير",3450],["نوتيلوس",4000],["أفياتور",4300],["نافيجيتور",5000],["MKZ",3600]],"تسلا":[["موديل 3",3600],["موديل Y",4000],["موديل S",5000],["موديل X",5000]],"هامر":[["H2",5000],["H3",5000],["EV",5000]],"مازيراتي":[["جيبلي",5000],["ليفانت",5000],["كواتروبورتي",5000],["جرانتوريزمو",5000],["جران كابريو",5000],["جركالي",5000]],"لوتس":[["إليز",5000],["إكسيج",5000],["إيفورا",5000],["إيميرا",5000],["إيفيجا",5000]],"أستون مارتن":[["DB11",5000],["فانتاج",5000],["DBX",5000],["DBS",5000]],"بنتلي":[["كونتيننتال GT",5000],["فلاينج سبير",5000],["بنتايجا",5000],["مولسان",5000]],"رولز رويس":[["فانتوم",5000],["جوست",5000],["كولينان",5000],["رايث",5000],["سبكتر",5000],["دون",5000]],"فيراري":[["488",5000],["F8",5000],["بورتيج",5000],["روما",5000],["SF90",5000],["كاليفورنيا",5000]],"لامبورجيني":[["هوراكان",5000],["أوروس",5000],["أفينتادور",5000],["ريفويلتو",5000],["جالاردو",5000]],"مكلارين":[["570S",5000],["720S",5000],["GT",5000],["أرتورا",5000],["600LT",5000]]};
+var BRANDS = Object.keys(MODELS).sort(function(a,b){ return a.localeCompare(b,"ar"); });
+function fillPicklists(){
+  var bl=document.getElementById("brandList");
+  if(bl && !bl.children.length){
+    bl.innerHTML = BRANDS.map(function(b){ return '<option value="'+b+'"></option>'; }).join("");
+  }
+  var yl=document.getElementById("f_year");
+  if(yl && yl.children.length<2){
+    var out='<option value="">اختار السنة</option>';
+    for(var y=2027;y>=1990;y--) out+='<option value="'+y+'">'+y+'</option>';
+    yl.innerHTML=out;
+  }
+  renderModelList();
+}
+function renderModelList(){
+  var b=(document.getElementById("f_brand").value||"").trim();
+  var ml=document.getElementById("modelList");
+  if(!ml) return;
+  var list=(MODELS[b]||[]).map(function(m){ return m[0]; });
+  ml.innerHTML=list.map(function(m){ return '<option value="'+m+'"></option>'; }).join("");
+}
+function syncModel(){
+  var b=(document.getElementById("f_brand").value||"").trim();
+  var m=(document.getElementById("f_modelonly").value||"").trim();
+  document.getElementById("f_model").value=(b+" "+m).trim();
+}
+document.addEventListener("DOMContentLoaded",function(){
+  fillPicklists();
+  var bi=document.getElementById("f_brand");
+  if(bi){
+    bi.addEventListener("input",function(){ renderModelList(); syncModel(); });
+    bi.addEventListener("change",function(){ renderModelList(); syncModel(); });
+    var mi=document.getElementById("f_modelonly");
+    if(mi) mi.addEventListener("input",syncModel);
+    if(mi) mi.addEventListener("change",syncModel);
+  }
+});
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
 <script>
 /* ================= CLOUD (Supabase, free plan) ================= */
 const SB_URL = "https://yejjbynenitzylyuuabr.supabase.co";
@@ -475,19 +508,76 @@ const CHECK_SECTIONS = [
   {n:3, title:"المحرك", page:1, items:["حالة المحرك العامة (صوت، اهتزاز، ثبات)","تسريب زيوت أو سوائل","البطارية والشحن","مياه الرادياتير والخراطيم","سيور ومكونات ظاهرة"]},
   {n:4, title:"ناقل الحركة (الفتيس)", col:1, items:["سلاسة النقلات","تأخير أو تقطيع عند النقل","زيت الفتيس (لون/رائحة)"]},
   {n:5, title:"التعليق والتوجيه", col:1, items:["المساعدين","المقصات والجلوب","علبة الدركسيون","زوايا الإطارات (ترصيص)"]},
-  {n:6, title:"الفرامل", col:1, items:["تيل الفرامل (أمامي/خلفي)","الدسكات","زيت الفرامل","فرامل اليد"]},
+  {n:6, title:"الفرامل", col:1, items:["تيل الفرامل الأمامي","تيل الفرامل الخلفي","الدسكات","زيت الفرامل","فرامل اليد"]},
   {n:7, title:"الإطارات", col:1, items:["حالة الإطارات الأربعة","سنة الصنع (DOT)","الإطار الاحتياطي"]},
   {n:8, title:"الكهرباء والتكييف", col:2, items:["التكييف (تبريد)","الأنوار والإشارات","الزجاج الكهربائي والمرايا","الشاشة والكاسيت"]},
-  {n:9, title:"الفرش الداخلي", col:2, items:["المقاعد والتابلوه","السقف الداخلي والأرضيات","روائح / آثار دخان"]},
+  {n:9, title:"الفرش الداخلي", col:2, items:["المقاعد والتابلوه","السقف الداخلي والأرضيات"]},
   {n:10, title:"تجربة القيادة", col:2, items:["الثبات على الطريق","أصوات غير طبيعية","انحراف عند الفرملة"]},
-  {n:11, title:"الفحص بالكمبيوتر (OBD)", col:2, items:["أكواد أعطال مسجلة","أكواد محذوفة حديثًا","لمبة المحرك (Check Engine)"]},
-  {n:12, title:"مؤشرات الحوادث السابقة", col:2, items:["الشاسيه والأعمدة","تفاوت الفواصل (الفتحات)","الأيرباجات"]}
+  {n:11, title:"الفحص بالكمبيوتر (OBD)", col:2, items:["أكواد أعطال مسجلة","لمبة المحرك (Check Engine)"]},
+  {n:12, title:"مؤشرات الحوادث السابقة", col:2, items:["الشاسيه والأعمدة","الأيرباجات"]}
 ];
 const STATUS_OPTS = [
   {v:"ok",   label:"سليم / جيد"},
   {v:"fair", label:"ملاحظة"},
   {v:"bad",  label:"عيب"}
 ];
+const PCT_OPTS = (function(){
+  const a=[{v:"", label:"اختار النسبة"}];
+  for(let p=10;p<=85;p+=5) a.push({v:String(p), label:toAr(p)+"٪"});
+  return a;
+})();
+const OPT_SETS = {
+  "تسريب زيوت أو سوائل": [{v:"none",label:"لا يوجد",cls:"ok"},{v:"yes",label:"يوجد",cls:"bad"}],
+  "البطارية والشحن": [{v:"ok",label:"سليم",cls:"ok"},{v:"need",label:"يحتاج تغيير",cls:"bad"}],
+  "مياه الرادياتير والخراطيم": [{v:"ok",label:"سليم",cls:"ok"},{v:"need",label:"يحتاج",cls:"fair"}],
+  "سيور ومكونات ظاهرة": [{v:"ok",label:"سليم",cls:"ok"},{v:"need",label:"يحتاج",cls:"fair"}],
+  "سلاسة النقلات": [{v:"ok",label:"سليم",cls:"ok"},{v:"bad",label:"غير سليم",cls:"bad"}],
+  "تأخير أو تقطيع عند النقل": [{v:"none",label:"لا يوجد",cls:"ok"},{v:"yes",label:"يوجد",cls:"bad"}],
+  "زيت الفتيس (لون/رائحة)": [{v:"ok",label:"سليم",cls:"ok"},{v:"need",label:"يحتاج تغيير",cls:"bad"}],
+  "المساعدين": [{v:"ok",label:"سليمة",cls:"ok"},{v:"bad",label:"غير سليمة",cls:"bad"}],
+  "المقصات والجلوب": [{v:"ok",label:"سليمة",cls:"ok"},{v:"need",label:"تحتاج تغيير",cls:"bad"}],
+  "علبة الدركسيون": [{v:"ok",label:"سليمة",cls:"ok"},{v:"need",label:"تحتاج تغيير",cls:"bad"}],
+  "زوايا الإطارات (ترصيص)": [{v:"need",label:"تحتاج",cls:"fair"},{v:"ok",label:"لا تحتاج",cls:"ok"}],
+  "تيل الفرامل الأمامي": [{v:"ok",label:"لا يحتاج",cls:"ok"},{v:"need",label:"يحتاج",cls:"bad"}],
+  "تيل الفرامل الخلفي": [{v:"ok",label:"لا يحتاج",cls:"ok"},{v:"need",label:"يحتاج",cls:"bad"}],
+  "الدسكات": [{v:"ok",label:"لا يحتاج",cls:"ok"},{v:"need",label:"يحتاج",cls:"bad"}],
+  "زيت الفرامل": [{v:"ok",label:"لا يحتاج",cls:"ok"},{v:"need",label:"يحتاج",cls:"bad"}],
+  "فرامل اليد": [{v:"ok",label:"سليمة",cls:"ok"},{v:"bad",label:"غير سليمة",cls:"bad"}],
+  "حالة الإطارات الأربعة": [{v:"new",label:"جديدة",cls:"ok"},{v:"mid",label:"متوسطة",cls:"fair"},{v:"need",label:"تحتاج تغيير",cls:"bad"}],
+  "الإطار الاحتياطي": [{v:"unused",label:"غير مستخدم",cls:"ok"},{v:"used",label:"مستخدم",cls:"fair"}],
+  "التكييف (تبريد)": [{v:"ok",label:"يعمل",cls:"ok"},{v:"bad",label:"لا يعمل",cls:"bad"}],
+  "الأنوار والإشارات": [{v:"ok",label:"سليم",cls:"ok"},{v:"need",label:"يحتاج مراجعة",cls:"fair"}],
+  "الزجاج الكهربائي والمرايا": [{v:"ok",label:"سليم",cls:"ok"},{v:"bad",label:"غير سليم",cls:"bad"}],
+  "الشاشة والكاسيت": [{v:"ok",label:"سليمة",cls:"ok"},{v:"bad",label:"غير سليمة",cls:"bad"}],
+  "المقاعد والتابلوه": [{v:"new",label:"جديدة",cls:"ok"},{v:"mid",label:"استخدام متوسط",cls:"fair"},{v:"worn",label:"مهلكة",cls:"bad"}],
+  "السقف الداخلي والأرضيات": [{v:"new",label:"جديدة",cls:"ok"},{v:"mid",label:"استخدام متوسط",cls:"fair"},{v:"worn",label:"مهلكة",cls:"bad"}],
+  "الثبات على الطريق": [{v:"ok",label:"تم التجربة ولا يوجد مشاكل",cls:"ok"},{v:"issue",label:"تم التجربة ويوجد مشكلة",cls:"bad"},{v:"none",label:"لم يتم التجربة",cls:"fair"}],
+  "أصوات غير طبيعية": [{v:"ok",label:"تم التجربة ولا يوجد مشاكل",cls:"ok"},{v:"issue",label:"تم التجربة ويوجد مشكلة",cls:"bad"},{v:"none",label:"لم يتم التجربة",cls:"fair"}],
+  "انحراف عند الفرملة": [{v:"ok",label:"تم التجربة ولا يوجد مشاكل",cls:"ok"},{v:"issue",label:"تم التجربة ويوجد مشكلة",cls:"bad"},{v:"none",label:"لم يتم التجربة",cls:"fair"}],
+  "أكواد أعطال مسجلة": [{v:"none",label:"لا يوجد",cls:"ok"},{v:"yes",label:"يوجد",cls:"bad"}],
+  "لمبة المحرك (Check Engine)": [{v:"on",label:"منورة",cls:"bad"},{v:"off",label:"مطفية",cls:"ok"}],
+  "الشاسيه والأعمدة": [{v:"ok",label:"سليمة",cls:"ok"},{v:"bad",label:"غير سليمة",cls:"bad"}],
+  "الأيرباجات": [{v:"closed",label:"ما اتفتحتش",cls:"ok"},{v:"opened",label:"اتفتحت",cls:"bad"}]
+};
+const DOT_OPTS = (function(){
+  const a=[{v:"", label:"اختار السنة", cls:"pct"}];
+  for(let y=2027;y>=1999;y--) a.push({v:String(y), label:toAr(y), cls:"pct"});
+  return a;
+})();
+const NO_SELECT = [];
+function itemOpts(label){
+  if(NO_SELECT.indexOf(label)>=0) return null;
+  if((label||"").indexOf("سنة الصنع")===0) return DOT_OPTS;
+  if((label||"").indexOf("حالة المحرك")===0) return PCT_OPTS;
+  if(OPT_SETS[label]) return OPT_SETS[label];
+  return STATUS_OPTS;
+}
+function optCls(o){ return o.cls || (o.v==="ok"?"ok":o.v==="fair"?"fair":o.v==="bad"?"bad":"pct"); }
+function optLabel(label, v){
+  const arr = itemOpts(label) || [];
+  const o = arr.find(function(x){ return x.v===v; });
+  return o ? o.label : v;
+}
 const AR_NUM = ["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠","١١","١٢","١٣","١٤"];
 
 /* ================= STATE ================= */
@@ -496,11 +586,11 @@ let photos = [];  // dataURLs
 
 function blankReport(){
   const checks = {};
-  CHECK_SECTIONS.forEach((s,si)=>{ checks[si] = s.items.map(()=>({status:"ok", note:""})); });
+  CHECK_SECTIONS.forEach((s,si)=>{ checks[si] = s.items.map((l)=>{ const o=itemOpts(l); return {status: !o ? "" : (o===STATUS_OPTS ? "ok" : o[0].v), note:""}; }); });
   return {
     id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     createdAt: Date.now(), updatedAt: Date.now(),
-    number: nextNumber(), date: new Date().toISOString().slice(0,10), branch: "الفرع الرئيسي",
+    number: nextNumber(), date: new Date().toISOString().slice(0,10), branch: "مدينة نصر",
     model:"", year:"", km:"", fuel:"", plate:"", vin:"", color:"", customer:"",
     paint: PAINT_PANELS.map(p=>({reading:"", status:"orig"})),
     checks: checks,
@@ -517,9 +607,13 @@ function nextNumber(){
 }
 
 /* ================= FORM RENDER ================= */
-function statusSelectHTML(id, val){
-  let h = '<select class="status s-'+val+'" id="'+id+'" onchange="this.className=\'status s-\'+this.value">';
-  STATUS_OPTS.forEach(o=>{ h += '<option value="'+o.v+'"'+(o.v===val?" selected":"")+'>'+o.label+'</option>'; });
+function statusSelectHTML(id, val, opts){
+  opts = opts || STATUS_OPTS;
+  opts = opts || [];
+  const sel = opts.find(function(o){ return o.v===val; });
+  const clsNow = sel ? optCls(sel) : "pct";
+  let h = '<select class="status '+clsNow+'" id="'+id+'" onchange="this.className=\'status \'+this.options[this.selectedIndex].getAttribute(\'data-c\')">';
+  opts.forEach(o=>{ h += '<option value="'+o.v+'" data-c="'+optCls(o)+'"'+(o.v===val?" selected":"")+'>'+o.label+'</option>'; });
   return h + '</select>';
 }
 function paintStatusHTML(i, val){
@@ -550,7 +644,7 @@ function renderForm(){
       const st = cur.checks[si][ii];
       ch += '<div class="check-item">'
          + '<div class="row"><span class="clabel" style="flex:1">'+esc(label)+'</span>'
-         + statusSelectHTML("c_st_"+si+"_"+ii, st.status) + '</div>'
+         + (itemOpts(label) ? statusSelectHTML("c_st_"+si+"_"+ii, st.status, itemOpts(label)) : '') + '</div>'
          + '<input type="text" id="c_nt_'+si+"_"+ii+'" placeholder="ملاحظة (تظهر في التقرير)" value="'+esc(st.note)+'">'
          + '</div>';
     });
@@ -569,8 +663,11 @@ function suggestPaint(i){
   sel.value = v; sel.className = "status s-" + paintCls(v);
 }
 function updateScoreLabel(){
-  const s = parseInt(toEn(document.getElementById("f_score").value), 10);
-  document.getElementById("scoreLabel").textContent = isNaN(s) ? "" : scoreText(s);
+  const el = document.getElementById("f_score");
+  if(!el) return;
+  const s = parseInt(toEn(el.value), 10);
+  const lb = document.getElementById("scoreLabel");
+  if(lb) lb.textContent = isNaN(s) ? "" : scoreText(s);
 }
 function scoreText(s){
   if (s >= 85) return "ممتاز — حالة عالية";
@@ -582,6 +679,7 @@ function scoreText(s){
 /* ================= PHOTOS ================= */
 function renderPhotos(){
   const el = document.getElementById("photoPreview");
+  if(!el) return;
   let h = "";
   photos.forEach((p,i)=>{
     h += '<div class="pbox"><img src="'+p+'"><button class="del" onclick="delPhoto('+i+')">×</button></div>';
@@ -590,7 +688,9 @@ function renderPhotos(){
 }
 function delPhoto(i){ photos.splice(i,1); renderPhotos(); }
 document.addEventListener("DOMContentLoaded", ()=>{
-  document.getElementById("f_photos").addEventListener("change", function(){
+  const _ph = document.getElementById("f_photos");
+  if(!_ph) return;
+  _ph.addEventListener("change", function(){
     const files = Array.from(this.files || []);
     files.forEach(f=>{
       if (photos.length >= 6) return;
@@ -600,7 +700,8 @@ document.addEventListener("DOMContentLoaded", ()=>{
     });
     this.value = "";
   });
-  document.getElementById("f_score").addEventListener("input", updateScoreLabel);
+  const _scEl = document.getElementById("f_score");
+  if(_scEl) _scEl.addEventListener("input", updateScoreLabel);
 });
 function downscale(dataUrl, cb){
   const img = new Image();
@@ -621,8 +722,12 @@ function collectForm(){
   cur.number = g("f_number").trim() || nextNumber();
   cur.date = g("f_date");
   cur.branch = g("f_branch");
+  cur.brandName = g("f_brand").trim(); cur.modelName = g("f_modelonly").trim();
+  syncModel();
   cur.model = g("f_model"); cur.year = g("f_year"); cur.km = g("f_km");
-  cur.fuel = g("f_fuel"); cur.plate = g("f_plate"); cur.vin = g("f_vin");
+  cur.fuelType = g("f_fuel"); cur.gearType = g("f_gear");
+  cur.fuel = [cur.fuelType, cur.gearType].filter(Boolean).join(" / ");
+  cur.plate = g("f_plate"); cur.vin = g("f_vin");
   cur.color = g("f_color"); cur.customer = g("f_customer");
   PAINT_PANELS.forEach((p,i)=>{
     cur.paint[i].reading = g("p_rd_"+i);
@@ -630,11 +735,13 @@ function collectForm(){
   });
   CHECK_SECTIONS.forEach((s,si)=>{
     s.items.forEach((l,ii)=>{
-      cur.checks[si][ii].status = g("c_st_"+si+"_"+ii);
+      var _el = document.getElementById("c_st_"+si+"_"+ii);
+      cur.checks[si][ii].status = _el ? _el.value : "";
       cur.checks[si][ii].note = g("c_nt_"+si+"_"+ii);
     });
   });
-  cur.score = g("f_score");
+  var _scv = document.getElementById("f_score");
+  cur.score = _scv ? _scv.value : "";
   cur.reco = g("f_reco");
   cur.inspector = g("f_inspector");
   cur.photos = photos.slice();
@@ -643,12 +750,21 @@ function collectForm(){
 function fillForm(){
   const s = (id,v)=>{ document.getElementById(id).value = v==null?"":v; };
   s("f_number",cur.number); s("f_date",cur.date); s("f_branch",cur.branch);
-  s("f_model",cur.model); s("f_year",cur.year); s("f_km",cur.km);
-  s("f_fuel",cur.fuel); s("f_plate",cur.plate); s("f_vin",cur.vin);
+  var _bn=cur.brandName||"", _mn=cur.modelName||"";
+  if(!_bn && cur.model){ for(var _i=0;_i<BRANDS.length;_i++){ var _b=BRANDS[_i]; if((cur.model||"").indexOf(_b)===0){ _bn=_b; _mn=(cur.model.slice(_b.length)||"").trim(); break; } } }
+  s("f_brand",_bn); s("f_modelonly",_mn); renderModelList(); s("f_model",cur.model);
+  s("f_year",cur.year); s("f_km",cur.km);
+  var _ft=cur.fuelType||"", _gt=cur.gearType||"";
+  if(!_ft && !_gt && cur.fuel){ var _parts=String(cur.fuel).split("/").map(function(x){return x.trim();}); _ft=_parts[0]||""; _gt=_parts[1]||""; }
+  s("f_fuel",_ft); s("f_gear",_gt);
+  s("f_plate",cur.plate); s("f_vin",cur.vin);
   s("f_color",cur.color); s("f_customer",cur.customer);
+  var _cs=document.getElementById("f_color");
+  if(cur.color && _cs.value!==cur.color){ var _o=document.createElement("option"); _o.value=cur.color; _o.textContent=cur.color; _cs.appendChild(_o); _cs.value=cur.color; }
   renderForm(); // builds paint + check inputs with cur values
   photos = (cur.photos||[]).slice(); renderPhotos();
-  s("f_score",cur.score); s("f_reco",cur.reco); s("f_inspector",cur.inspector);
+  if(document.getElementById("f_score")) s("f_score",cur.score);
+  s("f_reco",cur.reco); s("f_inspector",cur.inspector);
   updateScoreLabel();
 }
 function saveReport(andShow){
@@ -699,7 +815,7 @@ function renderList(){
     const d = r.date ? new Date(r.date+"T00:00:00").toLocaleDateString("ar-EG") : "";
     h += '<div class="rep-item">'
       + '<div class="t">'+esc(r.model||"بدون اسم")+' — '+esc(r.number||"")+'</div>'
-      + '<div class="m">'+esc(d)+' • العميل: '+esc(r.customer||"—")+' • التقييم: '+(r.score?toAr(r.score)+"/١٠٠":"—")+'</div>'
+      + '<div class="m">'+esc(d)+' • العميل: '+esc(r.customer||"—")+'</div>'
       + '<div class="ops">'
       + '<button class="btn small" onclick="openReport(\''+r.id+'\')">عرض التقرير</button>'
       + '<button class="btn ghost small" onclick="editReport(\''+r.id+'\')">تعديل</button>'
@@ -767,8 +883,16 @@ function checkRows(si){
   let h = "";
   CHECK_SECTIONS[si].items.forEach((label,ii)=>{
     const st = cur.checks[si][ii];
-    const dflt = st.status==="ok" ? "سليم" : st.status==="fair" ? "ملاحظة" : "عيب";
-    h += '<tr><td>'+esc(label)+'</td><td><span class="dot '+st.status+'"></span> '+esc(st.note || dflt)+'</td></tr>';
+    const _opts = itemOpts(label);
+    if(!_opts){ h += '<tr><td>'+esc(label)+'</td><td>'+esc(st.note || "—")+'</td></tr>'; return; }
+    const isPct = _opts===PCT_OPTS;
+    const isYear = _opts===DOT_OPTS;
+    const dflt = isPct ? (st.status ? toAr(st.status)+"٪" : "—")
+               : isYear ? (st.status ? toAr(st.status) : "—")
+               : optLabel(label, st.status);
+    const oSel = _opts.find(function(x){ return x.v===st.status; });
+    const dotCls = oSel ? optCls(oSel) : "ok";
+    h += '<tr><td>'+esc(label)+'</td><td><span class="dot '+dotCls+'"></span> '+esc(st.note || dflt)+'</td></tr>';
   });
   return h;
 }
@@ -825,13 +949,8 @@ function buildReportHTML(){
     /* ===== page 2 ===== */
     + '<div class="page"><div class="content">'
     + '<div class="cols"><div class="col">'+col1+'</div><div class="col">'+col2+'</div></div>'
-    + '<h2><span class="num">١٣</span> صور الفحص</h2><div class="photos">'+photosH+'</div>'
-    + '<h2><span class="num">١٤</span> التقييم العام والتوصية</h2>'
-    + '<div class="score-wrap"><div class="score-box"><div class="lbl">التقييم العام</div>'
-    + '<div class="big">'+(scOk?toAr(sc):"—")+'<small>/١٠٠</small></div>'
-    + '<div class="bar"><i style="width:'+barW+'%"'+(scOk&&sc<50?' class="low"':'')+'></i></div>'
-    + '<div class="lbl">'+(scOk?scoreText(sc):"")+'</div></div>'
-    + '<div class="reco"><h3>توصية الفني</h3><p>'+esc(cur.reco||"—")+'</p></div></div>'
+    + '<h2><span class="num">١٤</span> توصية الفني</h2>'
+    + '<div class="reco"><h3>توصية الفني</h3><p>'+esc(cur.reco||"—")+'</p></div>'
     + '<div class="sig-row">'
     + '<div class="sig"><div class="who">توقيع الفني المفتش</div><div>الاسم: '+esc(cur.inspector||"—")+'</div><div class="line">التوقيع وختم المركز</div></div>'
     + '<div class="sig"><div class="who">إقرار العميل</div><div>استلمت نسخة من التقرير واطلعت على نتيجته.</div><div class="line">توقيع العميل</div></div>'
